@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, user-scalable=no"/>
+<title>Gold Fish Memory 🐟</title>
+
+<!-- PWA: makes this installable as a mobile app -->
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#2a88b8"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Gold Fish Memory"/>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"/>
+<link rel="icon" href="icon-192.png"/>
+
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sky:#c8eaf8;--water-top:#5ab8d8;--water-bot:#2a88b8;
+  --bg:#e8f4f8;--card:#fff;--border:#d8ecf5;--shadow:#c8dce8;
+  --text:#2d6a8a;--muted:#90b8cc;--light:#a0c0d0;
+  --accent:#38b2d8;--accent-dark:#2898be;
+  --orange:#f97316;--orange-dark:#ea580c;
+  --green:#22c55e;--green-dark:#16a34a;
+  --red:#ef4444;
+  --radius-sm:12px;--radius-md:18px;--radius-lg:24px;--radius-xl:32px;
+}
+html,body{height:100%;font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+.app{display:flex;flex-direction:column;height:100vh;max-width:1100px;margin:0 auto;padding-top:env(safe-area-inset-top)}
+.mob-nav{padding-bottom:env(safe-area-inset-bottom)}
+
+/* TOP BAR */
+.top-bar{height:56px;background:var(--card);border-bottom:2px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0;box-shadow:0 2px 0 var(--shadow)}
+.top-bar-brand{display:flex;align-items:center;gap:10px}
+.top-bar-logo{font-size:24px}
+.top-bar-title{font-size:18px;font-weight:900;color:var(--text)}
+.top-bar-pills{display:flex;gap:10px;align-items:center}
+.pill{background:var(--bg);border:2px solid var(--border);border-radius:20px;padding:5px 14px;font-size:13px;font-weight:800;color:var(--orange);box-shadow:0 2px 0 var(--shadow)}
+.pill.blue{color:var(--accent)}
+.notif-btn{width:38px;height:38px;border-radius:50%;background:var(--bg);border:2px solid var(--border);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 2px 0 var(--shadow)}
+.notif-dot{position:absolute;top:3px;right:3px;width:9px;height:9px;background:var(--red);border-radius:50%;border:2px solid var(--card);display:none}
+.notif-dot.on{display:block}
+
+/* LAYOUT */
+.main{flex:1;display:flex;overflow:hidden}
+.sidebar{width:220px;flex-shrink:0;background:var(--card);border-right:2px solid var(--border);display:flex;flex-direction:column;padding:20px 12px;gap:4px}
+.nav-btn{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--radius-md);border:none;background:transparent;cursor:pointer;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:var(--muted);transition:all .15s;width:100%;text-align:left}
+.nav-btn:hover{background:var(--bg);color:var(--text)}
+.nav-btn.on{background:linear-gradient(135deg,#e8f8ff,#d0eef8);color:var(--accent);border:1.5px solid var(--border)}
+.nav-btn-ic{font-size:20px;flex-shrink:0}
+.sidebar-footer{margin-top:auto;padding:12px 16px;font-size:11px;font-weight:700;color:var(--light);text-align:center;line-height:1.6}
+.content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.scr{display:none;flex-direction:column;flex:1;overflow:hidden}
+.scr.on{display:flex}
+.mob-nav{display:none;height:64px;background:var(--card);border-top:2px solid var(--border);flex-shrink:0}
+.mob-nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:none;border:none}
+.mob-ic{font-size:22px}
+.mob-lbl{font-size:10px;font-weight:800;color:var(--light)}
+.mob-nb.on .mob-lbl{color:var(--accent)}
+
+/* HOME */
+#s-home{flex-direction:row;overflow:hidden}
+.pond-col{flex:1;position:relative;overflow:hidden;min-width:0}
+.pond-bg{position:absolute;inset:0;background:url('pond-bg.png') center center / cover no-repeat,linear-gradient(180deg,var(--sky) 0%,#a8d8f0 55%,var(--water-top) 100%)}
+.cloud{position:absolute;pointer-events:none;animation:cloud-drift linear infinite}
+@keyframes cloud-drift{0%{transform:translateX(0)}100%{transform:translateX(110%)}}
+.fish-layer{position:absolute;bottom:0;left:0;right:0;height:52%;overflow:hidden}
+.koi{position:absolute;cursor:pointer;transition:transform .2s}
+.koi:hover{transform:scale(1.15) !important}
+.pond-empty{position:absolute;bottom:18%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}
+.pond-empty p{font-size:14px;font-weight:700;color:rgba(255,255,255,.75);margin-top:6px;white-space:nowrap}
+
+/* Fish swim keyframes */
+@keyframes sw0{0%{left:5%;bottom:30%}25%{left:56%;bottom:50%}50%{left:70%;bottom:25%}75%{left:18%;bottom:14%}100%{left:5%;bottom:30%}}
+@keyframes sw1{0%{left:66%;bottom:42%}25%{left:18%;bottom:18%}50%{left:8%;bottom:50%}75%{left:58%;bottom:34%}100%{left:66%;bottom:42%}}
+@keyframes sw2{0%{left:36%;bottom:18%}25%{left:70%;bottom:42%}50%{left:25%;bottom:54%}75%{left:4%;bottom:28%}100%{left:36%;bottom:18%}}
+@keyframes sw3{0%{left:10%;bottom:50%}25%{left:48%;bottom:20%}50%{left:76%;bottom:40%}75%{left:38%;bottom:54%}100%{left:10%;bottom:50%}}
+@keyframes sw4{0%{left:52%;bottom:55%}25%{left:7%;bottom:34%}50%{left:28%;bottom:14%}75%{left:68%;bottom:47%}100%{left:52%;bottom:55%}}
+@keyframes sw5{0%{left:78%;bottom:20%}25%{left:33%;bottom:50%}50%{left:9%;bottom:30%}75%{left:56%;bottom:14%}100%{left:78%;bottom:20%}}
+@keyframes sw6{0%{left:22%;bottom:38%}25%{left:60%;bottom:22%}50%{left:80%;bottom:50%}75%{left:30%;bottom:55%}100%{left:22%;bottom:38%}}
+@keyframes sw7{0%{left:62%;bottom:48%}25%{left:14%;bottom:55%}50%{left:42%;bottom:18%}75%{left:74%;bottom:30%}100%{left:62%;bottom:48%}}
+@keyframes bobdetail{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.02)}}
+@keyframes bobpond{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+.home-right{width:300px;flex-shrink:0;display:flex;flex-direction:column;padding:16px;gap:12px;overflow-y:auto;scrollbar-width:none}
+.home-right::-webkit-scrollbar{display:none}
+.home-section-title{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.home-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-lg);padding:14px;box-shadow:0 3px 0 var(--shadow)}
+.xp-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.xp-emoji{font-size:24px}
+.xp-right{flex:1}
+.xp-lbl{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.xpbar{background:var(--bg);border:2px solid var(--border);border-radius:20px;height:16px;overflow:hidden;position:relative}
+.xpbar-fill{height:100%;background:linear-gradient(90deg,var(--orange),#fb923c);border-radius:20px;transition:width .6s}
+.xpbar-txt{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:9px;font-weight:900;color:#fff}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat-box{background:var(--bg);border:2px solid var(--border);border-radius:var(--radius-md);padding:10px;text-align:center}
+.stat-n{font-size:22px;font-weight:900;color:var(--text)}
+.stat-l{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-top:2px}
+.quiz-btn{width:100%;background:var(--accent);border:none;border-radius:var(--radius-md);padding:13px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--accent-dark);transition:all .1s}
+.quiz-btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent-dark)}
+.verse-mini{display:flex;align-items:center;gap:10px;padding:9px 10px;background:var(--bg);border-radius:var(--radius-md);border:1.5px solid var(--border);cursor:pointer;transition:all .12s;margin-bottom:6px}
+.verse-mini:hover{background:#e0f0f8;border-color:var(--accent)}
+.vm-body{flex:1;min-width:0}
+.vm-ref{font-size:13px;font-weight:800;color:var(--text)}
+.vm-preview{font-size:11px;font-weight:600;color:var(--light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vm-dots{display:flex;gap:3px;flex-shrink:0}
+.vdot{width:7px;height:7px;border-radius:50%;background:var(--border)}
+.vdot.lit{background:var(--orange)}.vdot.dn{background:var(--green)}
+
+/* VERSES */
+#s-verses{overflow:hidden}
+.verses-list-col{flex:1;overflow-y:auto;padding:20px 20px 80px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.verses-hdr{margin-bottom:16px}
+.screen-title{font-size:22px;font-weight:900;color:var(--text)}
+.screen-sub{font-size:13px;font-weight:600;color:var(--muted);margin-top:2px;margin-bottom:12px}
+.fscroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;flex-wrap:wrap}
+.fscroll::-webkit-scrollbar{display:none}
+.fchip{background:var(--card);border:2px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;transition:all .15s;font-family:'Nunito',sans-serif;white-space:nowrap}
+.fchip.ac{background:#e8f8ff;border-color:var(--accent);color:var(--accent)}
+.vcard{background:var(--card);border-radius:var(--radius-lg);padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;border:2px solid var(--border);box-shadow:0 3px 0 var(--shadow);cursor:pointer;transition:all .12s}
+.vcard:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:0 5px 0 var(--shadow)}
+.vcard-fish{width:68px;height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.vcard-body{flex:1;min-width:0}
+.vcard-ref{font-size:15px;font-weight:900;color:var(--text);margin-bottom:2px}
+.vcard-preview{font-size:12px;color:var(--light);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+.vcard-tags{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tbadge{display:inline-block;font-size:10px;font-weight:800;padding:3px 9px;border-radius:9px}
+.tb-verses{background:#dbeafe;color:#3b82f6}.tb-letters{background:#ede9fe;color:#8b5cf6}
+.tb-mindset{background:#fef3c7;color:#d97706}.tb-prophecy{background:#fce7f3;color:#db2777}
+.tb-psalms{background:#e0e7ff;color:#6366f1}.tb-gospels{background:#d1fae5;color:#059669}
+.tb-wisdom{background:#fef9c3;color:#ca8a04}.tb-custom{background:#fee2e2;color:#ef4444}
+.deadline-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;padding:3px 9px;border-radius:9px;background:#fff7ed;color:var(--orange);border:1px solid #fed7aa}
+.deadline-badge.urgent{background:#fef2f2;color:var(--red);border-color:#fca5a5}
+.deadline-badge.done-badge{background:#f0fdf4;color:var(--green);border-color:#86efac}
+.vcard-right{flex-shrink:0;text-align:right}
+.vcard-lvl{font-size:11px;font-weight:900;color:var(--orange);margin-bottom:4px}
+.vdots-row{display:flex;gap:3px;justify-content:flex-end}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);font-size:15px;font-weight:700}
+.empty-state .empty-ic{font-size:48px;margin-bottom:12px}
+
+/* TIMELINE */
+#s-timeline{overflow:hidden}
+.timeline-scroll{flex:1;overflow-y:auto;padding:20px 20px 80px;scrollbar-width:thin;max-width:760px;margin:0 auto;width:100%}
+.tl-day{margin-bottom:20px}
+.tl-day-hdr{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tl-day-dot{width:14px;height:14px;border-radius:50%;background:var(--accent);flex-shrink:0;border:3px solid var(--card);box-shadow:0 0 0 2px var(--accent)}
+.tl-day-dot.today{background:var(--orange);box-shadow:0 0 0 2px var(--orange)}
+.tl-day-dot.past{background:var(--green);box-shadow:0 0 0 2px var(--green)}
+.tl-day-dot.future{background:var(--border);box-shadow:0 0 0 2px var(--border)}
+.tl-day-line{flex:1;height:2px;background:var(--border);border-radius:2px}
+.tl-day-label{font-size:13px;font-weight:800;color:var(--text)}
+.tl-tasks{padding-left:28px;display:flex;flex-direction:column;gap:8px}
+.tl-task{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 0 var(--shadow);cursor:pointer;transition:all .12s}
+.tl-task:hover{border-color:var(--accent);transform:translateY(-1px)}
+.tl-task.completed{opacity:.6;border-color:var(--green);background:#f0fdf4}
+.tl-task.milestone{border-color:var(--orange);background:#fff8f2}
+.tl-task-fish{flex-shrink:0}
+.tl-task-body{flex:1;min-width:0}
+.tl-task-ref{font-size:14px;font-weight:800;color:var(--text)}
+.tl-task-action{font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+.tl-task-check{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.tl-task-check.done{background:var(--green);border-color:var(--green);color:#fff}
+.tl-milestone-banner{background:linear-gradient(135deg,#fff8f2,#fef3c7);border:2px solid #fed7aa;border-radius:var(--radius-lg);padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 0 #f0d070}
+.tl-milestone-ic{font-size:28px}
+.tl-milestone-txt{flex:1}
+.tl-milestone-title{font-size:14px;font-weight:900;color:#92400e}
+.tl-milestone-sub{font-size:12px;font-weight:600;color:#b45309;margin-top:2px}
+.tl-stats-row{display:flex;gap:10px;margin-bottom:16px}
+.tl-stat{flex:1;background:var(--card);border:2px solid var(--border);border-radius:var(--radius-md);padding:12px;text-align:center;box-shadow:0 2px 0 var(--shadow)}
+.tl-stat-n{font-size:22px;font-weight:900;color:var(--text)}
+.tl-stat-l{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-top:2px}
+.tl-add-btn{width:100%;background:var(--accent);border:none;border-radius:var(--radius-md);padding:14px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--accent-dark);margin-bottom:16px;transition:all .1s}
+
+/* ADD */
+#s-add{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent;padding:24px}
+.add-inner{max-width:600px;margin:0 auto}
+.fw{margin-bottom:16px}
+.flbl{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:block}
+.fi{width:100%;background:var(--card);border:2px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;color:var(--text);outline:none;transition:border-color .15s}
+.fi::placeholder{color:#c0d8e8}
+.fi:focus{border-color:var(--accent)}
+.fta{min-height:90px;resize:vertical;line-height:1.5}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.topt{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-sm);padding:10px 8px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;text-align:center;transition:all .15s}
+.topt:hover{border-color:var(--accent);color:var(--accent)}
+.topt.sel{border-color:var(--accent);color:var(--accent);background:#e8f8ff}
+.deadline-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.save-btn{background:var(--accent);border:none;border-radius:var(--radius-md);padding:15px 32px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--accent-dark);transition:all .1s}
+.save-btn:hover{background:#2aa0c8}
+.save-btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent-dark)}
+
+/* DETAIL */
+.detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:100;display:none;align-items:center;justify-content:center}
+.detail-overlay.on{display:flex}
+.detail-panel{background:var(--card);border-radius:var(--radius-xl);width:min(540px,95vw);max-height:92vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideUp .25s cubic-bezier(.34,1.56,.64,1)}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.detail-pond{height:200px;position:relative;flex-shrink:0;overflow:hidden;background:linear-gradient(180deg,var(--sky),var(--water-top))}
+.detail-water{position:absolute;bottom:0;left:0;right:0;height:55%;background:linear-gradient(180deg,var(--water-top),var(--water-bot));border-radius:55% 55% 0 0/20px 20px 0 0}
+.detail-fish-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.close-btn{position:absolute;top:12px;right:12px;width:34px;height:34px;background:rgba(255,255,255,.9);border:2px solid var(--border);border-radius:50%;font-size:18px;color:var(--text);cursor:pointer;font-weight:900;display:flex;align-items:center;justify-content:center;z-index:5}
+.detail-body{padding:18px;overflow-y:auto;flex:1;scrollbar-width:thin}
+.det-ref{font-size:22px;font-weight:900;color:var(--text);margin-bottom:6px}
+.det-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.det-verse-box{background:var(--bg);border:2px solid var(--border);border-radius:var(--radius-md);padding:14px;font-size:15px;font-style:italic;color:#5090a8;line-height:1.7;font-weight:600;margin-bottom:12px}
+.deadline-card{background:linear-gradient(135deg,#fff8f2,#fef9f0);border:2px solid #fed7aa;border-radius:var(--radius-md);padding:14px;margin-bottom:12px}
+.deadline-card-title{font-size:11px;font-weight:800;color:#92400e;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.deadline-info{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.deadline-ic{font-size:18px}
+.deadline-txt{font-size:14px;font-weight:800;color:#b45309}
+.deadline-progress{background:rgba(0,0,0,.08);border-radius:20px;height:8px;overflow:hidden}
+.deadline-prog-fill{height:100%;background:linear-gradient(90deg,var(--orange),#fb923c);border-radius:20px;transition:width .5s}
+.deadline-prog-lbl{font-size:11px;font-weight:700;color:#b45309;margin-top:4px}
+.prog-card{background:var(--bg);border:2px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:12px}
+.prog-title{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.ldots{display:flex;gap:8px;justify-content:center}
+.ldot{flex:1;max-width:54px;height:48px;border-radius:var(--radius-sm);border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--light);background:var(--card);transition:all .2s;box-shadow:0 2px 0 var(--shadow)}
+.ldot:hover{border-color:var(--orange);color:var(--orange)}
+.ldot.lit{background:#fff8f0;border-color:var(--orange);color:var(--orange);box-shadow:0 2px 0 #e88040}
+.ldot.dn{background:#f0fff8;border-color:var(--green);color:var(--green);box-shadow:0 2px 0 #18a84e}
+.mode-title{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.mode-cards{display:flex;gap:10px;margin-bottom:12px}
+.mcard{flex:1;background:var(--card);border:2px solid var(--border);border-radius:var(--radius-md);padding:16px 10px;text-align:center;cursor:pointer;transition:all .15s;box-shadow:0 3px 0 var(--shadow)}
+.mcard:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 0 var(--shadow)}
+.mcard:active{transform:translateY(1px);box-shadow:0 2px 0 var(--shadow)}
+.mcard-ic{font-size:26px;margin-bottom:5px}
+.mcard-lbl{font-size:13px;font-weight:900;color:var(--text);margin-bottom:2px}
+.mcard-sub{font-size:11px;font-weight:600;color:var(--light)}
+.del-btn{width:100%;background:#fff0f0;border:2px solid #fcc;border-radius:var(--radius-sm);padding:12px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#e06060;cursor:pointer;box-shadow:0 2px 0 #f0c0c0}
+.del-btn:hover{background:#fee2e2}
+
+/* NOTIF PANEL */
+.notif-panel{position:fixed;top:64px;right:16px;width:340px;background:var(--card);border:2px solid var(--border);border-radius:var(--radius-lg);box-shadow:0 12px 40px rgba(0,0,0,.15);z-index:200;display:none;overflow:hidden;animation:slideUp .2s}
+.notif-panel.on{display:block}
+.notif-panel-hdr{padding:14px 16px;border-bottom:2px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.notif-panel-title{font-size:15px;font-weight:900;color:var(--text)}
+.notif-clear{font-size:12px;font-weight:800;color:var(--accent);cursor:pointer;background:none;border:none;font-family:'Nunito',sans-serif}
+.notif-list{max-height:360px;overflow-y:auto}
+.notif-item{padding:12px 16px;border-bottom:1.5px solid var(--border);display:flex;gap:12px;align-items:flex-start}
+.notif-item:last-child{border-bottom:none}
+.notif-item-ic{font-size:20px;flex-shrink:0;margin-top:2px}
+.notif-item-body{flex:1}
+.notif-item-title{font-size:13px;font-weight:800;color:var(--text)}
+.notif-item-sub{font-size:12px;font-weight:600;color:var(--muted);margin-top:2px;line-height:1.4}
+.notif-item-time{font-size:10px;font-weight:700;color:var(--light);margin-top:4px}
+.notif-item.unread{background:#f0f8fc}
+.notif-empty{padding:24px 16px;text-align:center;font-size:13px;font-weight:700;color:var(--muted)}
+
+/* PRACTICE */
+.practice-overlay{position:fixed;inset:0;background:var(--bg);z-index:200;display:none;flex-direction:column}
+.practice-overlay.on{display:flex}
+.prac-hdr{flex-shrink:0;background:var(--accent);padding:16px 24px 14px}
+.prac-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.prac-back{width:38px;height:38px;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.4);border-radius:50%;font-size:20px;color:#fff;cursor:pointer;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Nunito',sans-serif}
+.prac-ref{font-size:18px;font-weight:900;color:#fff;flex:1}
+.prac-badge{background:rgba(255,255,255,.25);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:800;color:#fff;border:2px solid rgba(255,255,255,.35)}
+.prac-progwrap{background:rgba(255,255,255,.25);border-radius:20px;height:10px;overflow:hidden}
+.prac-progfill{height:100%;background:#fff;border-radius:20px;transition:width .4s}
+.prac-body{flex:1;overflow-y:auto;padding:24px;max-width:700px;margin:0 auto;width:100%;scrollbar-width:thin}
+.blur-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-lg);padding:18px;margin-bottom:14px;box-shadow:0 3px 0 var(--shadow)}
+.blur-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.blur-lbl{font-size:12px;font-weight:800;color:var(--muted)}
+.blur-pct-lbl{font-size:14px;font-weight:900;color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);height:6px;cursor:pointer}
+.blur-verse{background:var(--bg);border:2px solid var(--border);border-radius:var(--radius-md);padding:20px;font-size:18px;font-style:italic;color:#5090a8;line-height:2;font-weight:700;margin-bottom:12px}
+.bword{border-radius:5px;padding:0 2px;transition:filter .3s;cursor:pointer}
+.bword.hid{filter:blur(7px);background:#dbeafe;color:#3b82f6}
+.bword.rev{filter:none;background:#d1fae5;color:#059669}
+.blur-hint{font-size:12px;font-weight:700;color:var(--muted);text-align:center;margin-bottom:12px}
+.reveal-btn{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-sm);padding:12px 24px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:var(--muted);cursor:pointer;box-shadow:0 2px 0 var(--shadow)}
+.reveal-btn:hover{border-color:var(--accent);color:var(--accent)}
+.type-disp{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-lg);padding:22px;min-height:120px;font-size:20px;font-weight:800;line-height:2;margin-bottom:14px;word-break:break-word;color:var(--text);box-shadow:0 3px 0 var(--shadow)}
+.tw-ok{color:var(--green)}.tw-err{color:var(--red);text-decoration:underline wavy var(--red)}
+.tw-cur{color:var(--orange);border-bottom:3px solid var(--orange);animation:tcb 1s step-start infinite}
+@keyframes tcb{0%,100%{border-color:var(--orange)}50%{border-color:transparent}}
+.type-stats{display:flex;gap:10px;margin-bottom:14px}
+.tsc{flex:1;background:var(--card);border:2px solid var(--border);border-radius:var(--radius-md);padding:12px;text-align:center;box-shadow:0 2px 0 var(--shadow)}
+.tsc-n{font-size:24px;font-weight:900;color:var(--text)}
+.tsc-n.ok{color:var(--green)}.tsc-n.er{color:var(--red)}
+.tsc-l{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-top:3px}
+.tinp{width:100%;background:var(--card);border:2px solid var(--border);border-radius:var(--radius-md);padding:14px 16px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:700;color:var(--text);outline:none;margin-bottom:12px;transition:border-color .15s;box-shadow:0 2px 0 var(--shadow)}
+.tinp::placeholder{color:#b0ccd8}
+.tinp:focus{border-color:var(--accent)}
+.tinp.ok{border-color:var(--green);box-shadow:0 2px 0 #18a84e}
+.tinp.er{border-color:var(--red);box-shadow:0 2px 0 #b03030}
+.peek-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.peek-lbl{font-size:12px;font-weight:700;color:var(--muted)}
+.peek-btn{background:#fff8e8;border:2px solid #fed7aa;border-radius:10px;padding:6px 14px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:var(--orange);cursor:pointer}
+.verse-peek{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-md);padding:14px;font-size:15px;font-style:italic;color:#7099a8;font-weight:600;line-height:1.6;display:none;margin-bottom:12px}
+.retry-btn{background:var(--bg);border:2px solid var(--border);border-radius:var(--radius-sm);padding:12px 24px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:var(--muted);cursor:pointer;margin-bottom:10px}
+.retry-btn:hover{border-color:var(--accent);color:var(--accent)}
+.done-card{background:#f0fff8;border:2px solid #86efac;border-radius:var(--radius-lg);padding:24px;text-align:center;margin-bottom:14px;box-shadow:0 3px 0 #6dda90}
+
+/* PICK NEXT WORD MODE */
+.nw-sentence{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-lg);padding:20px;font-size:18px;font-style:italic;color:#5090a8;line-height:2;font-weight:700;margin-bottom:10px;box-shadow:0 3px 0 var(--shadow)}
+.nw-blank{display:inline-block;color:var(--accent);font-weight:900;letter-spacing:1px}
+.nw-hint{font-size:12px;font-weight:700;color:var(--muted);text-align:center;margin-bottom:14px}
+.nw-opts{display:flex;flex-direction:column;gap:10px}
+.nw-opt{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-md);padding:14px 16px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;color:var(--text);cursor:pointer;text-align:center;box-shadow:0 3px 0 var(--shadow);transition:all .15s}
+.nw-opt:hover{border-color:var(--accent);transform:translateY(-1px)}
+.nw-opt.nw-ok{background:#f0fff8;border-color:var(--green);color:var(--green-dark);box-shadow:0 3px 0 #6dda90}
+.nw-opt.nw-err{background:#fff0f0;border-color:var(--red);color:#b03030;box-shadow:0 3px 0 #d99}
+.done-ic{font-size:48px;margin-bottom:8px}
+.done-txt{font-size:22px;font-weight:900;color:var(--green-dark)}
+.done-sub{font-size:13px;font-weight:700;color:#4ade80;margin-top:4px}
+
+/* QUIZ */
+.quiz-overlay{position:fixed;inset:0;background:var(--bg);z-index:200;display:none;flex-direction:column}
+.quiz-overlay.on{display:flex}
+.quiz-hdr{flex-shrink:0;background:var(--card);border-bottom:2px solid var(--border);padding:16px 24px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 0 var(--shadow)}
+.quiz-back-btn{width:38px;height:38px;background:var(--bg);border:2px solid var(--border);border-radius:50%;font-size:20px;color:var(--text);cursor:pointer;font-weight:900;display:flex;align-items:center;justify-content:center}
+.quiz-hdr-txt .quiz-title{font-size:20px;font-weight:900;color:var(--text)}
+.quiz-hdr-txt .quiz-sub{font-size:12px;font-weight:700;color:var(--muted)}
+.quiz-body{flex:1;overflow-y:auto;padding:24px;max-width:600px;margin:0 auto;width:100%;scrollbar-width:thin}
+.qcard{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-xl);padding:28px;margin-bottom:14px;text-align:center;box-shadow:0 4px 0 var(--shadow)}
+.qhint{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.qref{font-size:32px;font-weight:900;color:var(--text);margin-bottom:10px}
+.qrev-btn{width:100%;background:var(--accent);border:none;border-radius:var(--radius-md);padding:15px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--accent-dark);margin-bottom:12px;transition:all .1s}
+.qrev-btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent-dark)}
+.qans{background:var(--bg);border:2px solid var(--border);border-radius:var(--radius-md);padding:16px;font-size:15px;font-style:italic;color:#5090a8;font-weight:600;line-height:1.6;display:none;margin-bottom:14px;text-align:left}
+.rate-row{display:flex;gap:10px;margin-bottom:10px}
+.rb{flex:1;border-radius:var(--radius-md);padding:14px 8px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;cursor:pointer;border:2px solid;transition:all .1s}
+.rb:active{transform:scale(.97)}
+.rb-y{background:#dcfce7;color:var(--green-dark);border-color:#86efac;box-shadow:0 3px 0 #6dda90}
+.rb-a{background:#fff7ed;color:#c2410c;border-color:#fed7aa;box-shadow:0 3px 0 #f0b070}
+.rb-n{background:#fef2f2;color:#dc2626;border-color:#fca5a5;box-shadow:0 3px 0 #e08080}
+.qskip{width:100%;background:var(--card);border:2px solid var(--border);border-radius:var(--radius-sm);padding:12px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:var(--muted);cursor:pointer;box-shadow:0 2px 0 var(--shadow)}
+.qempty{text-align:center;padding:60px 20px;font-size:16px;font-weight:700;color:var(--muted)}
+
+@media(max-width:700px){
+  .sidebar{display:none}
+  #s-home{flex-direction:column}
+  .home-right{width:100%;padding:12px}
+  .pond-col{height:52vw;min-height:200px;flex:none}
+  .tgrid{grid-template-columns:repeat(2,1fr)}
+  .mob-nav{display:flex}
+  .top-bar{height:50px;padding:0 14px}
+  .notif-panel{right:8px;left:8px;width:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-bar">
+    <div class="top-bar-brand">
+      <span class="top-bar-logo">🐟</span>
+      <span class="top-bar-title">Gold Fish Memory</span>
+    </div>
+    <div class="top-bar-pills">
+      <div class="pill blue">🐟 <span id="fish-count">0</span></div>
+      <div class="pill">🔥 <span id="xp-total">0</span> XP</div>
+      <button class="notif-btn" onclick="toggleNotifPanel()" title="Notifications">
+        🔔<div class="notif-dot" id="notif-dot"></div>
+      </button>
+    </div>
+  </div>
+  <div class="main">
+    <nav class="sidebar">
+      <button class="nav-btn on" id="nb-home" onclick="showScr('home')"><span class="nav-btn-ic">🏠</span>Home</button>
+      <button class="nav-btn" id="nb-verses" onclick="showScr('verses')"><span class="nav-btn-ic">📖</span>Verses</button>
+      <button class="nav-btn" id="nb-timeline" onclick="showScr('timeline')"><span class="nav-btn-ic">📅</span>Timeline</button>
+      <button class="nav-btn" id="nb-add" onclick="showScr('add')"><span class="nav-btn-ic">➕</span>Add Verse</button>
+      <div class="sidebar-footer">Each verse adds a koi.<br>Set a deadline to grow faster!</div>
+    </nav>
+    <div class="content">
+      <!-- HOME -->
+      <div class="scr on" id="s-home">
+        <div class="pond-col" id="pond-col"></div>
+        <div class="home-right">
+          <div class="home-section-title">Progress</div>
+          <div class="home-card">
+            <div class="xp-row">
+              <span class="xp-emoji">🌸</span>
+              <div class="xp-right">
+                <div class="xp-lbl" id="lvl-lbl">Level 1 Pond Keeper</div>
+                <div class="xpbar"><div class="xpbar-fill" id="xp-fill" style="width:0%"></div><div class="xpbar-txt" id="xp-txt">0/50</div></div>
+              </div>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-box"><div class="stat-n" id="st-total">0</div><div class="stat-l">Verses</div></div>
+              <div class="stat-box"><div class="stat-n" id="st-learn">0</div><div class="stat-l">Learning</div></div>
+              <div class="stat-box"><div class="stat-n" id="st-master">0</div><div class="stat-l">Mastered</div></div>
+            </div>
+          </div>
+          <div class="home-section-title">Today's tasks</div>
+          <div id="home-today"></div>
+          <div class="home-section-title">Quick quiz</div>
+          <div class="home-card"><button class="quiz-btn" onclick="openQuiz()">✨ Quiz yourself</button></div>
+          <div class="home-section-title">Recent verses</div>
+          <div id="home-recent"></div>
+        </div>
+      </div>
+      <!-- VERSES -->
+      <div class="scr" id="s-verses">
+        <div class="verses-list-col">
+          <div class="verses-hdr">
+            <div class="screen-title">Your Verses</div>
+            <div class="screen-sub" id="verses-sub">0 scriptures</div>
+            <div class="fscroll" id="frow"></div>
+          </div>
+          <div id="vlist"></div>
+        </div>
+      </div>
+      <!-- TIMELINE -->
+      <div class="scr" id="s-timeline">
+        <div class="timeline-scroll" id="timeline-scroll"></div>
+      </div>
+      <!-- ADD -->
+      <div class="scr" id="s-add">
+        <div class="add-inner">
+          <div class="screen-title">Add Verse 🐟</div>
+          <div class="screen-sub" style="margin-bottom:20px">A new koi joins your pond</div>
+          <div class="fw"><label class="flbl">Reference</label><input class="fi" id="a-ref" placeholder="e.g. Philippians 4:13"/></div>
+          <div class="fw"><label class="flbl">Verse text</label><textarea class="fi fta" id="a-txt" placeholder="Type or paste the verse…"></textarea></div>
+          <div class="fw"><label class="flbl">Translation</label><input class="fi" id="a-tr" placeholder="NIV, ESV, KJV…"/></div>
+          <div class="fw"><label class="flbl">Type</label><div class="tgrid" id="tgrid"></div></div>
+          <div class="fw">
+            <label class="flbl">Memorization deadline (optional)</label>
+            <div class="deadline-row">
+              <input class="fi" type="date" id="a-deadline"/>
+              <select class="fi" id="a-priority"><option value="normal">Normal priority</option><option value="high">High priority</option><option value="low">Low priority</option></select>
+            </div>
+          </div>
+          <div class="fw"><label class="flbl">Personal note</label><textarea class="fi fta" id="a-nt" placeholder="What does this verse mean to you?"></textarea></div>
+          <button class="save-btn" onclick="saveVerse()">Add to pond 🌸</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mob-nav">
+    <button class="mob-nb on" id="mnb-home" onclick="showScr('home')"><span class="mob-ic">🏠</span><span class="mob-lbl">Home</span></button>
+    <button class="mob-nb" id="mnb-verses" onclick="showScr('verses')"><span class="mob-ic">📖</span><span class="mob-lbl">Verses</span></button>
+    <button class="mob-nb" id="mnb-timeline" onclick="showScr('timeline')"><span class="mob-ic">📅</span><span class="mob-lbl">Timeline</span></button>
+    <button class="mob-nb" id="mnb-add" onclick="showScr('add')"><span class="mob-ic">➕</span><span class="mob-lbl">Add</span></button>
+  </div>
+</div>
+
+<!-- NOTIF PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-panel-hdr">
+    <span class="notif-panel-title">🔔 Notifications</span>
+    <button class="notif-clear" onclick="clearNotifs()">Clear all</button>
+  </div>
+  <div class="notif-list" id="notif-list"></div>
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetail(event)">
+  <div class="detail-panel" onclick="e=>e.stopPropagation()">
+    <div class="detail-pond">
+      <div class="detail-water"></div>
+      <button class="close-btn" onclick="closeDetailPanel()">✕</button>
+      <div class="detail-fish-stage" id="d-fishstage"></div>
+    </div>
+    <div class="detail-body">
+      <div class="det-ref" id="d-ref"></div>
+      <div class="det-meta" id="d-meta"></div>
+      <div class="det-verse-box" id="d-txt"></div>
+      <div id="d-deadline-section"></div>
+      <div class="prog-card">
+        <div class="prog-title">Fish growth level 🐟</div>
+        <div class="ldots" id="d-dots"></div>
+      </div>
+      <div id="d-note-wrap"></div>
+      <div class="mode-title">Practice mode — click to begin</div>
+      <div class="mode-cards">
+        <div class="mcard" onclick="launchPractice('blur')"><div class="mcard-ic">👁️</div><div class="mcard-lbl">Blur words</div><div class="mcard-sub">Reveal gradually</div></div>
+        <div class="mcard" onclick="launchPractice('type')"><div class="mcard-ic">⌨️</div><div class="mcard-lbl">Type it out</div><div class="mcard-sub">From memory</div></div>
+      </div>
+      <div class="mode-cards">
+        <div class="mcard" onclick="launchPractice('first')"><div class="mcard-ic">🔤</div><div class="mcard-lbl">First letter</div><div class="mcard-sub">Tap to reveal</div></div>
+        <div class="mcard" onclick="launchPractice('next')"><div class="mcard-ic">🧩</div><div class="mcard-lbl">Pick next word</div><div class="mcard-sub">Choose from 5</div></div>
+      </div>
+      <button class="del-btn" id="d-del">🗑 Remove verse</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRACTICE -->
+<div class="practice-overlay" id="practice-overlay">
+  <div class="prac-hdr">
+    <div class="prac-top">
+      <button class="prac-back" onclick="closePractice()">‹</button>
+      <div class="prac-ref" id="p-ref"></div>
+      <div class="prac-badge" id="p-badge">Blur</div>
+    </div>
+    <div class="prac-progwrap"><div class="prac-progfill" id="ppf" style="width:0%"></div></div>
+  </div>
+  <div class="prac-body" id="pbody"></div>
+</div>
+
+<!-- QUIZ -->
+<div class="quiz-overlay" id="quiz-overlay">
+  <div class="quiz-hdr">
+    <button class="quiz-back-btn" onclick="closeQuiz()">‹</button>
+    <div class="quiz-hdr-txt"><div class="quiz-title">Quiz 🌸</div><div class="quiz-sub">Recall from memory</div></div>
+  </div>
+  <div class="quiz-body" id="qbody"></div>
+</div>
+
+<script>
+// ── FISH COLOR PALETTES ──────────────────────────────────
+// Each palette: [bodyFill, bellyFill, strokeColor, accentStroke, spotFill]
+const FISH_PALETTES = [
+  // Original blue
+  {body:'#7996DC',belly:'#CDDBF5',white:'#FFFFFF',stroke:'#000000',accent:'#3C5494',fin:'#CDDBF5'},
+  // Warm orange koi
+  {body:'#E8803A',belly:'#F5C9A0',white:'#FFFFFF',stroke:'#000000',accent:'#8B4513',fin:'#F5C9A0'},
+  // Rose pink
+  {body:'#DC6B8E',belly:'#F5C0D0',white:'#FFFFFF',stroke:'#000000',accent:'#8B2252',fin:'#F5C0D0'},
+  // Forest green
+  {body:'#5A9E6F',belly:'#B8E0C4',white:'#FFFFFF',stroke:'#000000',accent:'#2D6040',fin:'#B8E0C4'},
+  // Golden yellow
+  {body:'#D4A832',belly:'#F0DFA0',white:'#FFFFFF',stroke:'#000000',accent:'#7A5C00',fin:'#F0DFA0'},
+  // Deep purple
+  {body:'#8B6DC8',belly:'#D4C0F0',white:'#FFFFFF',stroke:'#000000',accent:'#4A2880',fin:'#D4C0F0'},
+  // Teal
+  {body:'#3AACB8',belly:'#A8E0E8',white:'#FFFFFF',stroke:'#000000',accent:'#1A6878',fin:'#A8E0E8'},
+  // Coral red
+  {body:'#D4504A',belly:'#F0B8B0',white:'#FFFFFF',stroke:'#000000',accent:'#842828',fin:'#F0B8B0'},
+  // Lavender
+  {body:'#A882C8',belly:'#DDD0F0',white:'#FFFFFF',stroke:'#000000',accent:'#6040A0',fin:'#DDD0F0'},
+  // Mint
+  {body:'#5ABCA0',belly:'#B0E4D8',white:'#FFFFFF',stroke:'#000000',accent:'#2A7860',fin:'#B0E4D8'},
+];
+
+// ── FISH SVG GENERATOR ───────────────────────────────────
+// Uses the exact same paths from Fish.svg, just recolored
+// size: 0.4 (new/tiny) → 1.0 (mastered/full)
+function fishSVG(idx, progress, displaySize=64, animate=false) {
+  const p = FISH_PALETTES[idx % FISH_PALETTES.length];
+  // Scale: tiny at level 0, full at level 5
+  const scale = 0.38 + (progress / 5) * 0.62;
+  const w = Math.round(displaySize * scale);
+  const h = Math.round(displaySize * scale); // fish SVG is square viewBox
+  const animAttr = animate ? `style="animation:bobdetail 2.4s ease-in-out infinite"` : '';
+
+  // Progress-based extras: spots/patterns appear as fish grows
+  const showSpot1 = progress >= 2;
+  const showSpot2 = progress >= 4;
+  const spotR1 = 5 + progress;
+  const spotR2 = 4 + progress;
+
+  return `<svg width="${w}" height="${h}" viewBox="0 0 176 176" fill="none" xmlns="http://www.w3.org/2000/svg" ${animAttr} style="overflow:visible;display:block">
+    <!-- Main body -->
+    <path d="M19.9055 139.738C17.1396 134.207 17.6006 77.793 19.9056 48.9812C20.7484 37.9173 49.0685 36.592 61.3946 38.6089C61.3946 31.4059 65.5435 17 82.1391 17C98.7347 17 105.765 33.7108 107.205 42.0662C114.12 41.49 129.333 41.5476 134.865 46.388C140.397 51.2284 137.17 69.1494 134.865 77.5048C146.101 71.1662 161.186 62.0739 165.117 74.9118C169.352 88.7415 148.406 91.9107 141.78 92.1989L165.117 99.9781C167.883 121.414 142.068 112.655 134.865 107.757C140.397 134.034 125.069 146.365 116.713 149.246C102.596 148.958 69.8653 148.555 51.8867 149.246C33.9081 149.938 23.0748 143.196 19.9055 139.738Z" fill="${p.body}" stroke="${p.stroke}" stroke-width="6.91485" stroke-linejoin="round"/>
+    <!-- Belly lower dark -->
+    <path d="M69.9513 115.537C98.3021 110.696 122.101 124.468 130.456 131.959C125.616 140.257 120.372 146.653 117.491 147.518H78.5948C33.6483 147.518 24.4285 141.755 23.2761 138.01C27.0216 132.536 41.6004 120.377 69.9513 115.537Z" fill="${p.belly}"/>
+    <!-- Belly lower white -->
+    <path d="M57.8503 129.366C88.2997 129.366 99.3394 133.688 111.44 141.467C117.491 145.357 120.372 146.653 117.491 147.517H78.5948C33.6483 147.517 24.4285 141.755 23.2761 138.01C27.0216 132.535 32.784 129.366 57.8503 129.366Z" fill="${p.white}"/>
+    <!-- White face area -->
+    <path d="M66.4938 84.4197C67.9344 83.2673 74.273 74.9118 74.273 66.2683C74.273 55.7095 55.2572 36.0159 34.5127 42.9305C30.5815 43.2187 22.6578 45.0052 22.4117 49.8456L19.8186 100.841L22.4117 138.873L33.6483 144.061C72.5443 132.824 80.1566 105.997 81.1879 100.841C82.9166 92.1989 71.9681 83.2673 66.4938 84.4197Z" fill="${p.white}"/>
+    <!-- Eyes -->
+    <circle cx="49.3108" cy="81.9307" r="6.15457" fill="#101113"/>
+    <circle cx="30.295" cy="81.9307" r="6.15457" fill="#101113"/>
+    <!-- Mouth squiggle -->
+    <path d="M39.4793 95.6662C35.1575 94.5138 26.8597 93.5918 28.2426 99.1237C29.6256 104.656 34.005 104.31 36.0219 103.446C32.2763 104.022 25.4767 106.384 28.2426 111.225C31.0086 116.065 36.8862 113.242 39.4793 111.225" stroke="${p.stroke}" stroke-width="3.45742" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Scale lines -->
+    <path d="M84.6453 56.9424C90.9535 59.6113 105.026 69.8986 110.849 89.6969M102.842 53.303C109.636 58.1555 123.514 71.4999 124.679 86.0575M122.495 56.9424C114.246 64.7064 96.4369 80.3801 91.1962 80.9624M97.0192 91.1527C104.783 88.2411 121.476 80.6712 126.134 73.6836" stroke="${p.accent}" stroke-width="4.36727" stroke-linecap="round"/>
+    <!-- Top fin details -->
+    <path d="M82.0522 21.3218L77.7305 36.8802M94.1532 25.6436L88.9671 36.8802" stroke="${p.accent}" stroke-width="3.45742" stroke-linecap="round"/>
+    <!-- Progress spots — appear as fish grows -->
+    ${showSpot1 ? `<circle cx="105" cy="100" r="${spotR1}" fill="${p.belly}" opacity="0.8"/>` : ''}
+    ${showSpot2 ? `<circle cx="88" cy="120" r="${spotR2}" fill="${p.white}" opacity="0.7"/>` : ''}
+    ${progress >= 5 ? `<circle cx="70" cy="105" r="${spotR2-1}" fill="${p.belly}" opacity="0.75"/>` : ''}
+  </svg>`;
+}
+
+// ── CONFIG ──────────────────────────────────────────────
+const TYPES=[
+  {id:'verses',l:'Verses',e:'📖',c:'tb-verses'},
+  {id:'letters',l:'Letters',e:'✉️',c:'tb-letters'},
+  {id:'mindset',l:'Mindset',e:'💭',c:'tb-mindset'},
+  {id:'prophecy',l:'Prophecy',e:'🔮',c:'tb-prophecy'},
+  {id:'psalms',l:'Psalms',e:'🎵',c:'tb-psalms'},
+  {id:'gospels',l:'Gospels',e:'✝️',c:'tb-gospels'},
+  {id:'wisdom',l:'Wisdom',e:'🦉',c:'tb-wisdom'},
+  {id:'custom',l:'Custom',e:'⭐',c:'tb-custom'},
+];
+
+const KEY='scripture_koi_v3';
+const NOTIF_KEY='scripture_koi_notifs_v3';
+let data=[],af='all',st='verses',di=-1,qi=-1;
+let notifications=[];
+
+// ── STORAGE ─────────────────────────────────────────────
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r)data=JSON.parse(r);}catch(e){data=[];}
+  try{const n=localStorage.getItem(NOTIF_KEY);if(n)notifications=JSON.parse(n);}catch(e){notifications=[];}
+  buildTGrid();buildFilter();renderHome();renderVerses();renderTimeline();
+  checkAndGenerateNotifications();
+  setInterval(checkAndGenerateNotifications,3600000);
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}saveNotifs();}
+function saveNotifs(){try{localStorage.setItem(NOTIF_KEY,JSON.stringify(notifications));}catch(e){}}
+function getStatus(v){return v.progress>=5?'mastered':v.progress>=1?'learning':'new';}
+function getTI(id){return TYPES.find(t=>t.id===id)||TYPES[0];}
+
+// ── DATES ─────────────────────────────────────────────
+function today(){const d=new Date();d.setHours(0,0,0,0);return d;}
+function daysUntil(ds){if(!ds)return null;const d=new Date(ds);d.setHours(0,0,0,0);return Math.ceil((d-today())/(86400000));}
+function formatDate(ds){if(!ds)return'';return new Date(ds).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function addDays(date,n){const d=new Date(date);d.setDate(d.getDate()+n);return d;}
+function toDateStr(d){return d.toISOString().split('T')[0];}
+
+// ── NOTIFICATIONS ────────────────────────────────────────
+function checkAndGenerateNotifications(){
+  const newNotifs=[];const todayStr=toDateStr(today());
+  data.forEach((v,i)=>{
+    if(!v.deadline)return;
+    const days=daysUntil(v.deadline);const status=getStatus(v);
+    if(days<0&&status!=='mastered'){const key=`overdue-${v.id}-${todayStr}`;if(!notifications.find(n=>n.key===key))newNotifs.push({key,ic:'⚠️',title:`Deadline passed: ${v.ref}`,sub:`${Math.abs(days)}d overdue — keep practicing!`,time:Date.now(),unread:true});}
+    if(days===0&&status!=='mastered'){const key=`due-today-${v.id}-${todayStr}`;if(!notifications.find(n=>n.key===key))newNotifs.push({key,ic:'🎯',title:`Due today: ${v.ref}`,sub:`You set today as your deadline. Give it your best!`,time:Date.now(),unread:true});}
+    if(days===1&&status!=='mastered'){const key=`due-tmr-${v.id}-${todayStr}`;if(!notifications.find(n=>n.key===key))newNotifs.push({key,ic:'⏰',title:`Due tomorrow: ${v.ref}`,sub:`One more day! Practice "${v.ref}" today.`,time:Date.now(),unread:true});}
+    if(days===3&&status!=='mastered'){const key=`due-3d-${v.id}-${todayStr}`;if(!notifications.find(n=>n.key===key))newNotifs.push({key,ic:'📅',title:`3 days left: ${v.ref}`,sub:`Deadline in 3 days. Level ${v.progress}/5 so far.`,time:Date.now(),unread:true});}
+    if(v.progress===3){const key=`half-${v.id}-p3`;if(!notifications.find(n=>n.key===key))newNotifs.push({key,ic:'🌟',title:`Halfway there: ${v.ref}`,sub:`Your koi is growing! Level 3/5 reached.`,time:Date.now(),unread:true});}
+    if(status==='mastered'){const key=`mastered-${v.id}`;if(!notifications.find(n=>n.key===key))newNotifs.push({key,ic:'🎉',title:`Mastered: ${v.ref}!`,sub:`Amazing! Your koi is fully grown. Verse locked in your heart.`,time:Date.now(),unread:true});}
+  });
+  if(newNotifs.length){notifications=[...newNotifs,...notifications].slice(0,50);saveNotifs();updateNotifBadge();renderNotifList();}
+  updateNotifBadge();renderNotifList();
+}
+function requestNotifPermission(){if(Notification&&Notification.permission==='default')Notification.requestPermission();}
+function updateNotifBadge(){document.getElementById('notif-dot').classList.toggle('on',notifications.some(n=>n.unread));}
+function toggleNotifPanel(){const p=document.getElementById('notif-panel');p.classList.toggle('on');if(p.classList.contains('on')){notifications.forEach(n=>n.unread=false);saveNotifs();updateNotifBadge();renderNotifList();}}
+function clearNotifs(){notifications=[];saveNotifs();renderNotifList();updateNotifBadge();}
+function renderNotifList(){
+  const list=document.getElementById('notif-list');
+  if(!notifications.length){list.innerHTML='<div class="notif-empty">No notifications yet 🎋<br>Add verses with deadlines!</div>';return;}
+  const timeAgo=ts=>{const d=Date.now()-ts;if(d<60000)return'Just now';if(d<3600000)return Math.floor(d/60000)+'m ago';if(d<86400000)return Math.floor(d/3600000)+'h ago';return Math.floor(d/86400000)+'d ago';};
+  list.innerHTML=notifications.map(n=>`<div class="notif-item ${n.unread?'unread':''}"><div class="notif-item-ic">${n.ic}</div><div class="notif-item-body"><div class="notif-item-title">${n.title}</div><div class="notif-item-sub">${n.sub}</div><div class="notif-item-time">${timeAgo(n.time)}</div></div></div>`).join('');
+}
+document.addEventListener('click',e=>{
+  const p=document.getElementById('notif-panel');
+  if(p.classList.contains('on')&&!p.contains(e.target)&&!e.target.closest('.notif-btn'))p.classList.remove('on');
+});
+
+// ── BUILD POND ──────────────────────────────────────────
+function buildPond(){
+  const col=document.getElementById('pond-col');
+  col.innerHTML=`
+    <div class="pond-bg"></div>
+    <div class="cloud" style="top:8%;left:-12%;animation-duration:30s"><svg width="120" height="46"><ellipse cx="60" cy="36" rx="52" ry="17" fill="#fff" opacity=".92"/><ellipse cx="38" cy="27" rx="28" ry="22" fill="#fff" opacity=".92"/><ellipse cx="80" cy="25" rx="24" ry="18" fill="#fff" opacity=".92"/></svg></div>
+    <div class="cloud" style="top:14%;left:-20%;animation-duration:42s;animation-delay:-18s"><svg width="88" height="34"><ellipse cx="44" cy="26" rx="38" ry="12" fill="#fff" opacity=".82"/><ellipse cx="28" cy="20" rx="22" ry="15" fill="#fff" opacity=".82"/></svg></div>
+    <div style="position:absolute;bottom:0;left:0;right:0;pointer-events:none"><svg width="100%" height="100" viewBox="0 0 900 100" preserveAspectRatio="none"><ellipse cx="450" cy="30" rx="520" ry="80" fill="#6cc96a"/><ellipse cx="450" cy="22" rx="490" ry="60" fill="#7ed87c"/></svg></div>
+    <div style="position:absolute;bottom:0;left:0;right:0;height:52%;background:linear-gradient(180deg,#5ab8d8,#2a88b8);border-radius:55% 55% 0 0/28px 28px 0 0"><div style="position:absolute;top:0;left:0;right:0;height:14px;background:rgba(255,255,255,.28);border-radius:55% 55% 0 0"></div></div>
+    <div style="position:absolute;bottom:27%;left:9%;pointer-events:none"><svg width="56" height="32" viewBox="0 0 56 32"><ellipse cx="28" cy="22" rx="25" ry="10" fill="#3a9a38" opacity=".85"/><path d="M28 7 L28 22 L42 13Z" fill="#2a8428" opacity=".7"/><circle cx="28" cy="17" r="5.5" fill="#ff6b8a" opacity=".9"/><circle cx="28" cy="14" r="3.5" fill="#ff8fa8"/></svg></div>
+    <div style="position:absolute;bottom:20%;right:11%;pointer-events:none"><svg width="46" height="25" viewBox="0 0 46 25"><ellipse cx="23" cy="17" rx="20" ry="8" fill="#3a9a38" opacity=".8"/><path d="M23 5 L23 17 L34 11Z" fill="#2a8428" opacity=".65"/></svg></div>
+    <div style="position:absolute;bottom:37%;left:52%;pointer-events:none"><svg width="38" height="22" viewBox="0 0 38 22"><ellipse cx="19" cy="14" rx="16" ry="7" fill="#3a9a38" opacity=".75"/><circle cx="19" cy="11" r="4" fill="#ffb8c8" opacity=".9"/></svg></div>
+    <div style="position:absolute;bottom:calc(52% - 2px);left:3%;pointer-events:none"><svg width="38" height="72"><line x1="11" y1="72" x2="15" y2="8" stroke="#4a8a48" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="15" cy="6" rx="7.5" ry="3.5" fill="#3a7a38"/><line x1="26" y1="72" x2="24" y2="20" stroke="#4a8a48" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="24" cy="18" rx="6" ry="3" fill="#3a7a38"/></svg></div>
+    <div style="position:absolute;bottom:calc(52% - 2px);right:5%;pointer-events:none"><svg width="32" height="60"><line x1="16" y1="60" x2="18" y2="8" stroke="#4a8a48" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="18" cy="6" rx="6" ry="3" fill="#3a7a38"/></svg></div>
+    <div style="position:absolute;bottom:0;left:0;right:0;pointer-events:none"><svg width="100%" height="28" viewBox="0 0 900 28"><ellipse cx="60" cy="20" rx="48" ry="8" fill="#2a6848" opacity=".4"/><ellipse cx="220" cy="22" rx="52" ry="7" fill="#1e5838" opacity=".35"/><ellipse cx="390" cy="18" rx="58" ry="9" fill="#2a6848" opacity=".4"/><ellipse cx="560" cy="23" rx="50" ry="7" fill="#1e5838" opacity=".38"/><ellipse cx="720" cy="19" rx="52" ry="8" fill="#2a6848" opacity=".4"/><ellipse cx="860" cy="22" rx="46" ry="8" fill="#1e5838" opacity=".36"/></svg></div>
+    <div class="fish-layer" id="fish-layer"></div>
+    <div id="pond-empty" class="pond-empty"><div style="font-size:48px">🎣</div><p>Add verses to fill<br>your koi pond!</p></div>`;
+}
+
+// ── RENDER HOME ─────────────────────────────────────────
+function renderHome(){
+  buildPond();
+  const xp=data.reduce((a,v)=>a+v.progress*5,0);
+  document.getElementById('xp-total').textContent=xp;
+  document.getElementById('fish-count').textContent=data.length;
+  document.getElementById('st-total').textContent=data.length;
+  document.getElementById('st-learn').textContent=data.filter(v=>getStatus(v)==='learning').length;
+  document.getElementById('st-master').textContent=data.filter(v=>getStatus(v)==='mastered').length;
+  const lvl=Math.floor(xp/50)+1,lvlxp=xp%50;
+  document.getElementById('lvl-lbl').textContent=`Level ${lvl} Pond Keeper`;
+  document.getElementById('xp-fill').style.width=(lvlxp/50*100)+'%';
+  document.getElementById('xp-txt').textContent=`${lvlxp}/50`;
+
+  const layer=document.getElementById('fish-layer');
+  const empty=document.getElementById('pond-empty');
+  if(!data.length){layer.innerHTML='';empty.style.display='block';}
+  else{
+    empty.style.display='none';
+    layer.innerHTML=data.map((v,i)=>{
+      const dur=11+i*2.6,sw=i%8,flip=i%2===0?'scaleX(-1)':'scaleX(1)';
+      return`<div class="koi" onclick="openDetail(${i})" style="animation:sw${sw} ${dur}s linear infinite;transform:${flip}" title="${v.ref}"><div style="animation:bobpond ${2+i*.3}s ease-in-out infinite alternate">${fishSVG(i,v.progress,72,false)}</div></div>`;
+    }).join('');
+  }
+
+  // Today tasks
+  const todayEl=document.getElementById('home-today');
+  const todayTasks=getTodayTasks();
+  if(!todayTasks.length)todayEl.innerHTML='<div style="font-size:13px;font-weight:600;color:var(--light);padding:6px 0 4px">No tasks scheduled for today.</div>';
+  else todayEl.innerHTML=todayTasks.slice(0,4).map(t=>`
+    <div class="verse-mini" onclick="openDetail(${t.verseIdx})" style="border-color:${t.urgent?'var(--red)':'var(--border)'}">
+      <div style="flex-shrink:0">${fishSVG(t.verseIdx,data[t.verseIdx].progress,42,false)}</div>
+      <div class="vm-body"><div class="vm-ref">${data[t.verseIdx].ref}</div><div class="vm-preview">${t.action}</div></div>
+      <div style="font-size:18px">${t.urgent?'🔥':'📖'}</div>
+    </div>`).join('');
+
+  // Recent
+  const recent=document.getElementById('home-recent');
+  if(!data.length){recent.innerHTML='<div style="font-size:13px;font-weight:600;color:var(--light);padding:6px 0">No verses yet. Add one!</div>';return;}
+  const show=[...data].sort((a,b)=>b.added-a.added).slice(0,3);
+  recent.innerHTML=show.map(v=>{
+    const ri=data.indexOf(v);
+    const dots=Array.from({length:5},(_,d)=>`<div class="vdot ${d<v.progress?(v.progress>=5?'dn':'lit'):''}"></div>`).join('');
+    return`<div class="verse-mini" onclick="openDetail(${ri})">
+      <div>${fishSVG(ri,v.progress,44,false)}</div>
+      <div class="vm-body"><div class="vm-ref">${v.ref}</div><div class="vm-preview">${v.text}</div></div>
+      <div class="vm-dots">${dots}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── TIMELINE ─────────────────────────────────────────────
+function generateTimeline(){
+  const events={};const todayD=today();
+  data.forEach((v,i)=>{
+    if(!v.deadline)return;
+    const deadlineD=new Date(v.deadline);deadlineD.setHours(0,0,0,0);
+    const daysLeft=Math.ceil((deadlineD-todayD)/86400000);
+    const levelsNeeded=Math.max(0,5-v.progress);
+    if(levelsNeeded===0){const ds=v.deadline;if(!events[ds])events[ds]=[];events[ds].push({verseIdx:i,action:'🎉 Mastered!',milestone:true,done:true});return;}
+    if(daysLeft<=0){const ds=toDateStr(todayD);if(!events[ds])events[ds]=[];events[ds].push({verseIdx:i,action:'⚠️ Overdue — practice now!',urgent:true,done:v.progress>=5});return;}
+    const interval=Math.max(1,Math.floor(daysLeft/levelsNeeded));
+    for(let lvl=0;lvl<levelsNeeded;lvl++){
+      const d=addDays(todayD,Math.min(lvl*interval,daysLeft-1));
+      const ds=toDateStr(d);if(!events[ds])events[ds]=[];
+      const targetLvl=v.progress+lvl+1;
+      events[ds].push({verseIdx:i,action:`Practice to reach level ${targetLvl}/5`,milestone:targetLvl===3||targetLvl===5,done:v.progress>=targetLvl,targetLvl});
+    }
+    const ds=v.deadline;if(!events[ds])events[ds]=[];
+    events[ds].push({verseIdx:i,action:'🎯 Deadline — fully memorize!',milestone:true,done:v.progress>=5});
+  });
+  return events;
+}
+function getTodayTasks(){
+  const events=generateTimeline();const todayStr=toDateStr(today());
+  return(events[todayStr]||[]).map(e=>({...e,urgent:daysUntil(data[e.verseIdx]?.deadline)<=0}));
+}
+function renderTimeline(){
+  const scroll=document.getElementById('timeline-scroll');
+  const hasDeadlines=data.some(v=>v.deadline);
+  if(!data.length){scroll.innerHTML=`<div class="tl-empty" style="text-align:center;padding:60px 20px;color:var(--muted);font-size:15px;font-weight:700"><div style="font-size:48px;margin-bottom:12px">📅</div>Add verses to get started.<br><button class="tl-add-btn" style="max-width:280px;margin-top:16px" onclick="showScr('add')">➕ Add your first verse</button></div>`;return;}
+  if(!hasDeadlines){scroll.innerHTML=`<div class="screen-title" style="margin-bottom:4px">Memorization Timeline</div><div class="screen-sub" style="margin-bottom:16px">Set deadlines on your verses to generate a study plan</div><div class="home-card" style="margin-bottom:16px;background:linear-gradient(135deg,#fff8f2,#fef3c7);border-color:#fed7aa"><div style="font-size:28px;margin-bottom:8px">📅</div><div style="font-size:16px;font-weight:900;color:#92400e;margin-bottom:4px">No deadlines set yet</div><div style="font-size:13px;font-weight:600;color:#b45309;margin-bottom:12px">Add a deadline to automatically generate a day-by-day study plan with milestone notifications.</div><button class="tl-add-btn" onclick="showScr('add')">➕ Add a verse with a deadline</button></div>${data.map((v,i)=>`<div class="vcard" onclick="openDetail(${i})"><div class="vcard-fish">${fishSVG(i,v.progress,56,false)}</div><div class="vcard-body"><div class="vcard-ref">${v.ref}</div><div class="vcard-preview">${v.text}</div></div><div class="vcard-right"><div style="font-size:12px;font-weight:700;color:var(--muted)">No deadline</div></div></div>`).join('')}`;return;}
+  const events=generateTimeline();const allDates=Object.keys(events).sort();
+  if(!allDates.length){scroll.innerHTML='<div style="text-align:center;padding:40px;color:var(--muted)">No sessions yet.</div>';return;}
+  const todayStr=toDateStr(today());
+  const totalSessions=Object.values(events).flat().length;
+  const doneSessions=Object.values(events).flat().filter(e=>e.done).length;
+  let html=`<div class="screen-title" style="margin-bottom:4px">Memorization Timeline</div><div class="screen-sub" style="margin-bottom:14px">Your personalized study plan</div><div class="tl-stats-row"><div class="tl-stat"><div class="tl-stat-n">${allDates.length}</div><div class="tl-stat-l">Study days</div></div><div class="tl-stat"><div class="tl-stat-n">${doneSessions}</div><div class="tl-stat-l">Done</div></div><div class="tl-stat"><div class="tl-stat-n">${allDates.filter(d=>d>=todayStr).length}</div><div class="tl-stat-l">Upcoming</div></div></div>`;
+  allDates.forEach(ds=>{
+    const isToday=ds===todayStr,isPast=ds<todayStr;
+    const dotCls=isToday?'today':isPast?'past':'future';
+    const d=new Date(ds);
+    const label=isToday?'Today':d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    const tasks=events[ds];
+    html+=`<div class="tl-day"><div class="tl-day-hdr"><div class="tl-day-dot ${dotCls}"></div><div class="tl-day-line"></div><div><div class="tl-day-label">${label}</div></div></div><div class="tl-tasks">`;
+    tasks.forEach(t=>{
+      const v=data[t.verseIdx];if(!v)return;
+      if(t.milestone&&!t.done){
+        html+=`<div class="tl-milestone-banner"><div class="tl-milestone-ic">🏆</div><div class="tl-milestone-txt"><div class="tl-milestone-title">Milestone: ${v.ref}</div><div class="tl-milestone-sub">${t.action}</div></div></div>`;
+      }else{
+        html+=`<div class="tl-task ${t.done?'completed':''} ${t.milestone?'milestone':''}" onclick="openDetail(${t.verseIdx})"><div class="tl-task-fish">${fishSVG(t.verseIdx,v.progress,46,false)}</div><div class="tl-task-body"><div class="tl-task-ref">${v.ref}</div><div class="tl-task-action">${t.action}</div></div><div class="tl-task-check ${t.done?'done':''}">${t.done?'✓':''}</div></div>`;
+      }
+    });
+    html+=`</div></div>`;
+  });
+  scroll.innerHTML=html;
+}
+
+// ── FILTER / TYPES ───────────────────────────────────────
+function buildTGrid(){document.getElementById('tgrid').innerHTML=TYPES.map(t=>`<div class="topt ${t.id===st?'sel':''}" onclick="selT('${t.id}')">${t.e} ${t.l}</div>`).join('');}
+function selT(id){st=id;buildTGrid();}
+function buildFilter(){document.getElementById('frow').innerHTML=[{id:'all',l:'All',e:'🌊'},...TYPES].map(t=>`<div class="fchip ${af===t.id?'ac':''}" onclick="setF('${t.id}')">${t.e} ${t.l}</div>`).join('');}
+function setF(id){af=id;buildFilter();renderVerses();}
+
+// ── DEADLINE BADGE ────────────────────────────────────────
+function deadlineBadgeHTML(v){
+  if(!v.deadline)return'';
+  const days=daysUntil(v.deadline),status=getStatus(v);
+  if(status==='mastered')return`<span class="deadline-badge done-badge">✓ Mastered</span>`;
+  if(days===null)return'';
+  if(days<0)return`<span class="deadline-badge urgent">⚠️ ${Math.abs(days)}d overdue</span>`;
+  if(days===0)return`<span class="deadline-badge urgent">🎯 Due today</span>`;
+  if(days<=3)return`<span class="deadline-badge urgent">⏰ ${days}d left</span>`;
+  return`<span class="deadline-badge">📅 ${days}d left</span>`;
+}
+
+// ── RENDER VERSES ─────────────────────────────────────────
+function renderVerses(){
+  const filtered=af==='all'?data:data.filter(v=>v.type===af);
+  document.getElementById('verses-sub').textContent=`${data.length} scripture${data.length!==1?'s':''} · ${data.filter(v=>getStatus(v)==='mastered').length} mastered`;
+  const list=document.getElementById('vlist');
+  if(!filtered.length){list.innerHTML=`<div class="empty-state"><div class="empty-ic">🎋</div>${af==='all'?'No verses yet. Tap ➕ to add one!':'No verses in this category.'}</div>`;return;}
+  const sorted=[...filtered].sort((a,b)=>(daysUntil(a.deadline)??9999)-(daysUntil(b.deadline)??9999));
+  list.innerHTML=sorted.map(v=>{
+    const ri=data.indexOf(v),ti=getTI(v.type);
+    const dots=Array.from({length:5},(_,d)=>`<div class="vdot ${d<v.progress?(v.progress>=5?'dn':'lit'):''}"></div>`).join('');
+    return`<div class="vcard" onclick="openDetail(${ri})">
+      <div class="vcard-fish">${fishSVG(ri,v.progress,60,false)}</div>
+      <div class="vcard-body"><div class="vcard-ref">${v.ref}</div><div class="vcard-preview">${v.text}</div><div class="vcard-tags"><span class="tbadge ${ti.c}">${ti.e} ${ti.l}</span>${deadlineBadgeHTML(v)}</div></div>
+      <div class="vcard-right"><div class="vcard-lvl">Lv ${v.progress}/5</div><div class="vdots-row">${dots}</div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── OPEN DETAIL ───────────────────────────────────────────
+function openDetail(idx){
+  di=idx;const v=data[idx];const ti=getTI(v.type);
+  document.getElementById('d-ref').textContent=v.ref;
+  document.getElementById('d-txt').textContent=`"${v.text}"`;
+  document.getElementById('d-meta').innerHTML=`<span class="tbadge ${ti.c}">${ti.e} ${ti.l}</span>${v.translation?`<span class="tbadge" style="background:var(--bg);color:var(--muted);border:1.5px solid var(--border)">${v.translation}</span>`:''}`;
+  document.getElementById('d-note-wrap').innerHTML=v.note?`<div style="background:var(--bg);border:2px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:12px;font-size:13px;font-weight:600;color:#7099a8;font-style:italic">"${v.note}"</div>`:'';
+  document.getElementById('d-fishstage').innerHTML=`<div style="animation:bobdetail 2.4s ease-in-out infinite">${fishSVG(idx,v.progress,130,false)}</div>`;
+
+  // Deadline
+  const dl=document.getElementById('d-deadline-section');
+  if(v.deadline){
+    const days=daysUntil(v.deadline),pct=Math.round(v.progress/5*100),status=getStatus(v);
+    let urgencyTxt=status==='mastered'?'✅ Mastered!':days<0?`⚠️ ${Math.abs(days)}d overdue`:days===0?'🎯 Due today!':days===1?'⏰ Due tomorrow!':days<=3?`⏰ ${days} days left`:`📅 ${days} days remaining`;
+    dl.innerHTML=`<div class="deadline-card"><div class="deadline-card-title">Memorization deadline</div><div class="deadline-info"><div class="deadline-ic">🗓</div><div class="deadline-txt">${formatDate(v.deadline)} — ${urgencyTxt}</div></div><div class="deadline-progress"><div class="deadline-prog-fill" style="width:${pct}%"></div></div><div class="deadline-prog-lbl">${pct}% complete (Level ${v.progress}/5)</div><div style="margin-top:10px;display:flex;gap:8px;align-items:center"><label style="font-size:11px;font-weight:800;color:#92400e;text-transform:uppercase;letter-spacing:.06em">Change:</label><input type="date" class="fi" style="flex:1;padding:6px 10px;font-size:13px" value="${v.deadline}" onchange="updateDeadline(${idx},this.value)"/><button onclick="removeDeadline(${idx})" style="background:none;border:none;font-size:18px;cursor:pointer;padding:4px" title="Remove deadline">🗑</button></div></div>`;
+  }else{
+    dl.innerHTML=`<div style="background:var(--bg);border:2px dashed var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:12px;text-align:center"><div style="font-size:22px;margin-bottom:6px">📅</div><div style="font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px">No deadline set</div><div style="display:flex;gap:8px;align-items:center;justify-content:center"><input type="date" id="new-dl" class="fi" style="flex:1;max-width:180px;padding:8px 12px;font-size:13px"/><button class="save-btn" style="padding:8px 16px;font-size:13px" onclick="setNewDeadline(${idx})">Set deadline</button></div></div>`;
+  }
+  renderDDots();
+  document.getElementById('d-del').onclick=()=>{if(confirm(`Remove "${v.ref}"?`)){data.splice(idx,1);save();renderHome();renderVerses();renderTimeline();closeDetailPanel();}};
+  document.getElementById('detail-overlay').classList.add('on');
+}
+function updateDeadline(idx,val){data[idx].deadline=val;save();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();openDetail(idx);}
+function removeDeadline(idx){data[idx].deadline='';save();renderHome();renderVerses();renderTimeline();openDetail(idx);}
+function setNewDeadline(idx){const val=document.getElementById('new-dl')?.value;if(!val)return;data[idx].deadline=val;save();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();openDetail(idx);}
+function renderDDots(){
+  const v=data[di];
+  document.getElementById('d-dots').innerHTML=Array.from({length:5},(_,d)=>`<div class="ldot ${d<v.progress?(v.progress>=5?'dn':'lit'):''}  " onclick="setDP(${d+1})">${d+1}</div>`).join('');
+}
+function setDP(val){
+  data[di].progress=data[di].progress===val?val-1:val;save();renderDDots();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();
+  document.getElementById('d-fishstage').innerHTML=`<div style="animation:bobdetail 2.4s ease-in-out infinite">${fishSVG(di,data[di].progress,130,false)}</div>`;
+  openDetail(di);
+}
+function closeDetail(e){if(e.target===document.getElementById('detail-overlay'))closeDetailPanel();}
+function closeDetailPanel(){document.getElementById('detail-overlay').classList.remove('on');}
+
+// ── PRACTICE ─────────────────────────────────────────────
+function launchPractice(mode){
+  const v=data[di];
+  document.getElementById('p-ref').textContent=v.ref;
+  const badges={blur:'👁 Blur',type:'⌨️ Type',first:'🔤 First letter',next:'🧩 Pick word'};
+  document.getElementById('p-badge').textContent=badges[mode]||mode;
+  document.getElementById('ppf').style.width='0%';
+  closeDetailPanel();
+  if(mode==='blur')renderBlurMode(v);
+  else if(mode==='type')renderTypeMode(v);
+  else if(mode==='first')renderFirstLetterMode(v);
+  else if(mode==='next')renderNextWordMode(v);
+  document.getElementById('practice-overlay').classList.add('on');
+}
+function closePractice(){document.getElementById('practice-overlay').classList.remove('on');}
+function renderBlurMode(v){
+  const tokens=v.text.split(/\s+/).filter(Boolean);
+  let pct=50,rev=new Set();
+  function pickH(n){const s=Math.max(1,Math.floor(tokens.length/n));const r=new Set();for(let i=0;i<tokens.length&&r.size<n;i+=s)r.add(i);return r;}
+  function render(){
+    const h=pct===0?new Set():pickH(Math.round(tokens.length*pct/100));
+    document.getElementById('bv').innerHTML=tokens.map((w,i)=>rev.has(i)?`<span class="bword rev">${w}</span> `:h.has(i)?`<span class="bword hid" onclick="window._br(${i})">${w}</span> `:`<span class="bword">${w}</span> `).join('');
+    document.getElementById('bpct').textContent=pct+'%';document.getElementById('bsldr').value=pct;
+    document.getElementById('ppf').style.width=Math.round(rev.size/tokens.length*100)+'%';
+  }
+  document.getElementById('pbody').innerHTML=`<div class="blur-card"><div class="blur-top"><span class="blur-lbl">Words hidden</span><span class="blur-pct-lbl" id="bpct">50%</span></div><input type="range" id="bsldr" min="0" max="100" step="10" value="50" oninput="window._bu(this.value)"></div><div class="blur-verse" id="bv"></div><div class="blur-hint">Click a blurred word to reveal it</div><button class="reveal-btn" onclick="window._bra()">Reveal all words</button>`;
+  window._br=i=>{rev.add(i);render();};window._bu=val=>{pct=parseInt(val);rev=new Set();render();};window._bra=()=>{tokens.forEach((_,i)=>rev.add(i));render();};render();
+}
+function renderTypeMode(v){
+  const words=v.text.replace(/[""]/g,'"').replace(/['']/g,"'").split(/\s+/).filter(Boolean);
+  const norm=w=>w.toLowerCase().replace(/[^a-z0-9']/g,'');
+  let peek=false;
+  document.getElementById('pbody').innerHTML=`<div class="type-disp" id="tdsp"><span style="color:#b0ccd8;font-size:16px">Start typing the verse from memory…</span></div><div class="type-stats"><div class="tsc"><div class="tsc-n ok" id="tc-ok">0</div><div class="tsc-l">Correct</div></div><div class="tsc"><div class="tsc-n er" id="tc-er">0</div><div class="tsc-l">Errors</div></div><div class="tsc"><div class="tsc-n" id="tc-wc">${words.length}</div><div class="tsc-l">Words</div></div></div><div class="peek-row"><span class="peek-lbl">Verse is hidden</span><button class="peek-btn" id="pkb" onclick="window._pk()">Peek 👁</button></div><div class="verse-peek" id="vpk">${v.text}</div><input class="tinp" id="tinp" placeholder="Type the verse here…" oninput="window._ti(this.value)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" autofocus/><div id="done-area"></div><button class="retry-btn" onclick="window._reset()">Try again 🔄</button>`;
+  window._pk=()=>{peek=!peek;document.getElementById('vpk').style.display=peek?'block':'none';document.getElementById('pkb').textContent=peek?'Hide 🙈':'Peek 👁';};
+  window._ti=function(val){
+    const tw=val.trimStart().split(/\s+/).filter(Boolean);const esp=val.endsWith(' ');
+    const comp=esp?tw.length:Math.max(0,tw.length-1);const cur=esp?'':tw[tw.length-1]||'';
+    let ok=0,err=0;const els=[];
+    for(let i=0;i<comp;i++){const w=tw[i]||'';if(norm(w)===norm(words[i])){ok++;els.push(`<span class="tw-ok">${words[i]}</span>`);}else{err++;els.push(`<span class="tw-err">${words[i]}</span>`);}}
+    if(cur.length>0&&comp<words.length){const po=norm(words[comp]||'').startsWith(norm(cur));els.push(`<span class="tw-cur" style="color:${po?'var(--orange)':'var(--red)'}">${cur}</span>`);}
+    document.getElementById('tdsp').innerHTML=els.length?els.join(' '):'<span style="color:#b0ccd8;font-size:16px">Start typing the verse from memory…</span>';
+    document.getElementById('tc-ok').textContent=ok;document.getElementById('tc-er').textContent=err;
+    document.getElementById('ppf').style.width=Math.round(ok/words.length*100)+'%';
+    const inp=document.getElementById('tinp');
+    if(cur.length>0){inp.className='tinp '+(norm(words[comp]||'').startsWith(norm(cur))?'ok':'er');}else inp.className='tinp';
+    if(ok===words.length&&comp===words.length){
+      document.getElementById('done-area').innerHTML=`<div class="done-card"><div class="done-ic">🎉</div><div class="done-txt">Verse complete!</div><div class="done-sub">Your koi fish grew!</div></div>`;
+      data[di].progress=Math.min(5,data[di].progress+1);save();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();
+    }else document.getElementById('done-area').innerHTML='';
+  };
+  window._reset=()=>{document.getElementById('tinp').value='';document.getElementById('tinp').className='tinp';document.getElementById('tdsp').innerHTML='<span style="color:#b0ccd8;font-size:16px">Start typing the verse from memory…</span>';document.getElementById('tc-ok').textContent='0';document.getElementById('tc-er').textContent='0';document.getElementById('ppf').style.width='0%';document.getElementById('done-area').innerHTML='';peek=false;document.getElementById('vpk').style.display='none';document.getElementById('pkb').textContent='Peek 👁';};
+}
+
+// First-letter mode: every word shows only its first letter; tap a word to reveal it fully
+function renderFirstLetterMode(v){
+  const tokens=v.text.split(/\s+/).filter(Boolean);
+  let rev=new Set();
+  function mask(w){
+    const m=w.match(/^([^a-zA-Z0-9]*)([a-zA-Z0-9])([\s\S]*)$/);
+    if(!m)return w;
+    const lead=m[1],first=m[2],rest=m[3];
+    const dots=rest.replace(/[a-zA-Z0-9]/g,'•');
+    return lead+first+dots;
+  }
+  function render(){
+    document.getElementById('flv').innerHTML=tokens.map((w,i)=>rev.has(i)?`<span class="bword rev">${w}</span> `:`<span class="bword hid" onclick="window._flr(${i})">${mask(w)}</span> `).join('');
+    document.getElementById('ppf').style.width=Math.round(rev.size/tokens.length*100)+'%';
+  }
+  document.getElementById('pbody').innerHTML=`<div class="blur-card"><div class="blur-lbl">Only the first letter of each word is shown</div></div><div class="blur-verse" id="flv"></div><div class="blur-hint">Tap a word to reveal it</div><button class="reveal-btn" onclick="window._flra()">Reveal all words</button>`;
+  window._flr=i=>{rev.add(i);render();};
+  window._flra=()=>{tokens.forEach((_,i)=>rev.add(i));render();};
+  render();
+}
+
+// Pick-next-word mode: build the verse one word at a time by choosing from 5 options
+function renderNextWordMode(v){
+  const norm=w=>w.toLowerCase().replace(/[^a-z0-9']/g,'');
+  const words=v.text.split(/\s+/).filter(Boolean);
+  let idx=0,locked=false,correctCount=0;
+  function wordBank(){
+    const set=new Map();
+    data.forEach(d=>{d.text.split(/\s+/).forEach(w=>{const c=w.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g,'');const n=norm(c);if(c&&n&&!set.has(n))set.set(n,c);});});
+    return [...set.values()];
+  }
+  function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function render(){
+    document.getElementById('ppf').style.width=Math.round(idx/words.length*100)+'%';
+    if(idx>=words.length){
+      document.getElementById('pbody').innerHTML=`<div class="blur-verse">${v.text}</div><div class="done-card"><div class="done-ic">🎉</div><div class="done-txt">Verse complete!</div><div class="done-sub">Your koi fish grew!</div></div><button class="retry-btn" onclick="window._nwreset()">Try again 🔄</button>`;
+      data[di].progress=Math.min(5,data[di].progress+1);save();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();
+      return;
+    }
+    const correct=words[idx];
+    const bank=wordBank().filter(w=>norm(w)!==norm(correct));
+    const shuffledBank=shuffle(bank);
+    const seen=new Set([norm(correct)]);
+    const distractors=[];
+    for(const w of shuffledBank){if(!seen.has(norm(w))){seen.add(norm(w));distractors.push(w);}if(distractors.length>=4)break;}
+    while(distractors.length<4)distractors.push(correct);
+    const options=shuffle([correct,...distractors]);
+    const sentenceSoFar=words.slice(0,idx).join(' ');
+    document.getElementById('pbody').innerHTML=`
+      <div class="nw-sentence">${sentenceSoFar?sentenceSoFar+' ':''}<span class="nw-blank">＿＿＿</span></div>
+      <div class="nw-hint">Tap the next word in the verse</div>
+      <div class="nw-opts" id="nwopts">${options.map((o,i)=>`<button class="nw-opt" id="nwo-${i}" data-i="${i}">${o}</button>`).join('')}</div>
+    `;
+    document.getElementById('nwopts').querySelectorAll('.nw-opt').forEach((btn,i)=>{
+      btn.addEventListener('click',()=>{
+        if(locked||btn.classList.contains('nw-err'))return;
+        const picked=options[i];
+        if(norm(picked)===norm(correct)){
+          locked=true;btn.classList.add('nw-ok');correctCount++;
+          setTimeout(()=>{idx++;locked=false;render();},450);
+        }else{
+          btn.classList.add('nw-err');
+          btn.disabled=true;
+        }
+      });
+    });
+  }
+  window._nwreset=()=>{idx=0;locked=false;correctCount=0;render();};
+  render();
+}
+
+// ── SAVE ─────────────────────────────────────────────────
+function saveVerse(){
+  const ref=document.getElementById('a-ref').value.trim();
+  const txt=document.getElementById('a-txt').value.trim();
+  if(!ref||!txt){alert('Please enter a reference and verse text.');return;}
+  const id=Date.now();
+  data.push({id,ref,text:txt,type:st,translation:document.getElementById('a-tr').value.trim(),note:document.getElementById('a-nt').value.trim(),deadline:document.getElementById('a-deadline').value||'',priority:document.getElementById('a-priority').value,progress:0,added:id});
+  save();['a-ref','a-txt','a-tr','a-nt'].forEach(el=>document.getElementById(el).value='');
+  document.getElementById('a-deadline').value='';document.getElementById('a-priority').value='normal';
+  st='verses';buildTGrid();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();
+  requestNotifPermission();showScr('home');
+}
+
+// ── QUIZ ─────────────────────────────────────────────────
+function openQuiz(){renderQuiz();document.getElementById('quiz-overlay').classList.add('on');}
+function closeQuiz(){document.getElementById('quiz-overlay').classList.remove('on');}
+function renderQuiz(){
+  const body=document.getElementById('qbody');
+  const pool=data.filter(v=>getStatus(v)!=='mastered');
+  if(!data.length){body.innerHTML='<div class="qempty">Add verses to start quizzing! 📖</div>';return;}
+  if(!pool.length){body.innerHTML='<div class="qempty">All verses mastered! 🎉<br>Add more to continue.</div>';return;}
+  if(qi<0||qi>=pool.length)qi=Math.floor(Math.random()*pool.length);
+  const v=pool[qi],ri=data.indexOf(v),ti=getTI(v.type);
+  body.innerHTML=`<div class="qcard"><div style="display:flex;justify-content:center;margin-bottom:14px">${fishSVG(ri,v.progress,110,false)}</div><div class="qhint">Which verse does this koi represent?</div><div class="qref">${v.ref}</div><span class="tbadge ${ti.c}">${ti.e} ${ti.l}</span>${v.translation?` <span style="font-size:12px;font-weight:700;color:var(--muted)">${v.translation}</span>`:''}${deadlineBadgeHTML(v)}</div><button class="qrev-btn" id="qrb" onclick="qReveal()">Reveal verse ✨</button><div class="qans" id="qans">${v.text}</div><div class="rate-row" id="qrate" style="display:none"><button class="rb rb-y" onclick="qRate(${ri},'y')">Got it! 🎯</button><button class="rb rb-a" onclick="qRate(${ri},'a')">Almost 🌱</button><button class="rb rb-n" onclick="qRate(${ri},'n')">Not yet 😅</button></div><button class="qskip" onclick="qSkip()">Try another verse →</button>`;
+}
+function qReveal(){document.getElementById('qans').style.display='block';document.getElementById('qrate').style.display='flex';document.getElementById('qrb').style.display='none';}
+function qRate(ri,r){
+  if(r==='y')data[ri].progress=Math.min(5,data[ri].progress+2);
+  else if(r==='a')data[ri].progress=Math.min(4,data[ri].progress+1);
+  else data[ri].progress=Math.max(0,data[ri].progress-1);
+  save();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();qi=-1;renderQuiz();
+}
+function qSkip(){const p=data.filter(v=>getStatus(v)!=='mastered');if(p.length>1){let n;do{n=Math.floor(Math.random()*p.length);}while(n===qi);qi=n;}renderQuiz();}
+
+// ── NAV ──────────────────────────────────────────────────
+function showScr(name){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s-'+name).classList.add('on');
+  ['home','verses','timeline','add'].forEach(n=>{document.getElementById('nb-'+n)?.classList.toggle('on',n===name);document.getElementById('mnb-'+n)?.classList.toggle('on',n===name);});
+  if(name==='verses')renderVerses();if(name==='timeline')renderTimeline();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('practice-overlay').classList.remove('on');document.getElementById('quiz-overlay').classList.remove('on');document.getElementById('notif-panel').classList.remove('on');closeDetailPanel();}});
+load();
+
+// Register service worker so the app installs and works offline like a native app
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+}
+</script>
+</body>
+</html>

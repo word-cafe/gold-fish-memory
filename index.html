@@ -231,6 +231,8 @@ html,body{height:100%;font-family:'Nunito',sans-serif;background:var(--bg);color
 .mcard-sub{font-size:11px;font-weight:600;color:var(--light)}
 .del-btn{width:100%;background:#fff0f0;border:2px solid #fcc;border-radius:var(--radius-sm);padding:12px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#e06060;cursor:pointer;box-shadow:0 2px 0 #f0c0c0}
 .del-btn:hover{background:#fee2e2}
+.edit-btn{width:100%;background:#eef8ff;border:2px solid var(--border);border-radius:var(--radius-sm);padding:12px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:var(--accent);cursor:pointer;box-shadow:0 2px 0 var(--shadow)}
+.edit-btn:hover{background:#dff0fa}
 
 /* NOTIF PANEL */
 .notif-panel{position:fixed;top:64px;right:16px;width:340px;background:var(--card);border:2px solid var(--border);border-radius:var(--radius-lg);box-shadow:0 12px 40px rgba(0,0,0,.15);z-index:200;display:none;overflow:hidden;animation:slideUp .2s}
@@ -411,8 +413,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:6px;cursor:pointe
       <!-- ADD -->
       <div class="scr" id="s-add">
         <div class="add-inner">
-          <div class="screen-title">Add Verse 🐟</div>
-          <div class="screen-sub" style="margin-bottom:20px">A new koi joins your pond</div>
+          <div class="screen-title" id="add-title">Add Verse 🐟</div>
+          <div class="screen-sub" style="margin-bottom:20px" id="add-sub">A new koi joins your pond</div>
           <div class="fw"><label class="flbl">Reference</label><input class="fi" id="a-ref" placeholder="e.g. Philippians 4:13"/></div>
           <div class="fw"><label class="flbl">Verse text</label><textarea class="fi fta" id="a-txt" placeholder="Type or paste the verse…"></textarea></div>
           <div class="fw"><label class="flbl">Translation</label><input class="fi" id="a-tr" placeholder="NIV, ESV, KJV…"/></div>
@@ -425,7 +427,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:6px;cursor:pointe
             </div>
           </div>
           <div class="fw"><label class="flbl">Personal note</label><textarea class="fi fta" id="a-nt" placeholder="What does this verse mean to you?"></textarea></div>
-          <button class="save-btn" onclick="saveVerse()">Add to pond 🌸</button>
+          <button class="save-btn" id="add-save-btn" onclick="saveVerse()">Add to pond 🌸</button>
+          <button class="retry-btn" id="add-cancel-btn" style="display:none;width:100%" onclick="cancelEdit()">Cancel</button>
         </div>
       </div>
     </div>
@@ -474,7 +477,10 @@ input[type=range]{width:100%;accent-color:var(--accent);height:6px;cursor:pointe
         <div class="mcard" onclick="launchPractice('first')"><div class="mcard-ic">🔤</div><div class="mcard-lbl">First letter</div><div class="mcard-sub">Tap to reveal</div></div>
         <div class="mcard" onclick="launchPractice('next')"><div class="mcard-ic">🧩</div><div class="mcard-lbl">Pick next word</div><div class="mcard-sub">Choose from 5</div></div>
       </div>
-      <button class="del-btn" id="d-del">🗑 Remove verse</button>
+      <div style="display:flex;gap:10px">
+        <button class="edit-btn" id="d-edit">✏️ Edit verse</button>
+        <button class="del-btn" id="d-del">🗑 Remove verse</button>
+      </div>
     </div>
   </div>
 </div>
@@ -583,7 +589,7 @@ const TYPES=[
 
 const KEY='scripture_koi_v3';
 const NOTIF_KEY='scripture_koi_notifs_v3';
-let data=[],af='all',st='verses',di=-1,qi=-1;
+let data=[],af='all',st='verses',di=-1,qi=-1,editIdx=-1;
 let notifications=[];
 
 // ── STORAGE ─────────────────────────────────────────────
@@ -819,6 +825,7 @@ function openDetail(idx){
     dl.innerHTML=`<div style="background:var(--bg);border:2px dashed var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:12px;text-align:center"><div style="font-size:22px;margin-bottom:6px">📅</div><div style="font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px">No deadline set</div><div style="display:flex;gap:8px;align-items:center;justify-content:center"><input type="date" id="new-dl" class="fi" style="flex:1;max-width:180px;padding:8px 12px;font-size:13px"/><button class="save-btn" style="padding:8px 16px;font-size:13px" onclick="setNewDeadline(${idx})">Set deadline</button></div></div>`;
   }
   renderDDots();
+  document.getElementById('d-edit').onclick=()=>{editVerse(idx);};
   document.getElementById('d-del').onclick=()=>{if(confirm(`Remove "${v.ref}"?`)){data.splice(idx,1);save();renderHome();renderVerses();renderTimeline();closeDetailPanel();}};
   document.getElementById('detail-overlay').classList.add('on');
 }
@@ -966,12 +973,56 @@ function saveVerse(){
   const ref=document.getElementById('a-ref').value.trim();
   const txt=document.getElementById('a-txt').value.trim();
   if(!ref||!txt){alert('Please enter a reference and verse text.');return;}
-  const id=Date.now();
-  data.push({id,ref,text:txt,type:st,translation:document.getElementById('a-tr').value.trim(),note:document.getElementById('a-nt').value.trim(),deadline:document.getElementById('a-deadline').value||'',priority:document.getElementById('a-priority').value,progress:0,added:id});
-  save();['a-ref','a-txt','a-tr','a-nt'].forEach(el=>document.getElementById(el).value='');
+  const tr=document.getElementById('a-tr').value.trim();
+  const nt=document.getElementById('a-nt').value.trim();
+  const dl=document.getElementById('a-deadline').value||'';
+  const pr=document.getElementById('a-priority').value;
+  if(editIdx>=0){
+    const v=data[editIdx];
+    v.ref=ref;v.text=txt;v.type=st;v.translation=tr;v.note=nt;v.deadline=dl;v.priority=pr;
+    save();
+    const wasEditing=editIdx;editIdx=-1;
+    ['a-ref','a-txt','a-tr','a-nt'].forEach(el=>document.getElementById(el).value='');
+    document.getElementById('a-deadline').value='';document.getElementById('a-priority').value='normal';
+    st='verses';buildTGrid();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();
+    setAddScreenMode(false);
+    showScr('verses');openDetail(wasEditing);
+  }else{
+    const id=Date.now();
+    data.push({id,ref,text:txt,type:st,translation:tr,note:nt,deadline:dl,priority:pr,progress:0,added:id});
+    save();['a-ref','a-txt','a-tr','a-nt'].forEach(el=>document.getElementById(el).value='');
+    document.getElementById('a-deadline').value='';document.getElementById('a-priority').value='normal';
+    st='verses';buildTGrid();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();
+    requestNotifPermission();showScr('home');
+  }
+}
+function setAddScreenMode(isEdit){
+  document.getElementById('add-title').textContent=isEdit?'Edit Verse ✏️':'Add Verse 🐟';
+  document.getElementById('add-sub').textContent=isEdit?'Update this verse\'s details':'A new koi joins your pond';
+  document.getElementById('add-save-btn').textContent=isEdit?'Save changes 💾':'Add to pond 🌸';
+  document.getElementById('add-cancel-btn').style.display=isEdit?'block':'none';
+}
+function editVerse(idx){
+  const v=data[idx];
+  editIdx=idx;
+  closeDetailPanel();
+  document.getElementById('a-ref').value=v.ref;
+  document.getElementById('a-txt').value=v.text;
+  document.getElementById('a-tr').value=v.translation||'';
+  document.getElementById('a-nt').value=v.note||'';
+  document.getElementById('a-deadline').value=v.deadline||'';
+  document.getElementById('a-priority').value=v.priority||'normal';
+  st=v.type;buildTGrid();
+  setAddScreenMode(true);
+  showScr('add');
+}
+function cancelEdit(){
+  editIdx=-1;
+  ['a-ref','a-txt','a-tr','a-nt'].forEach(el=>document.getElementById(el).value='');
   document.getElementById('a-deadline').value='';document.getElementById('a-priority').value='normal';
-  st='verses';buildTGrid();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();
-  requestNotifPermission();showScr('home');
+  st='verses';buildTGrid();
+  setAddScreenMode(false);
+  showScr('home');
 }
 
 // ── QUIZ ─────────────────────────────────────────────────
@@ -1001,6 +1052,7 @@ function showScr(name){
   document.getElementById('s-'+name).classList.add('on');
   ['home','verses','timeline','add'].forEach(n=>{document.getElementById('nb-'+n)?.classList.toggle('on',n===name);document.getElementById('mnb-'+n)?.classList.toggle('on',n===name);});
   if(name==='verses')renderVerses();if(name==='timeline')renderTimeline();
+  if(name==='add'&&editIdx<0)setAddScreenMode(false);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('practice-overlay').classList.remove('on');document.getElementById('quiz-overlay').classList.remove('on');document.getElementById('notif-panel').classList.remove('on');closeDetailPanel();}});
 load();

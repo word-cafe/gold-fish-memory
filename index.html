@@ -65,8 +65,9 @@ html,body{height:100%;font-family:'Nunito',sans-serif;background:var(--bg);color
 #s-home{flex-direction:row;overflow:hidden}
 .pond-col{flex:1;position:relative;overflow:hidden;min-width:0}
 .pond-bg{position:absolute;inset:0;background:url('pond-bg.png') center center / cover no-repeat,linear-gradient(180deg,var(--sky) 0%,#a8d8f0 55%,var(--water-top) 100%)}
-.cloud{position:absolute;pointer-events:none;animation:cloud-drift linear infinite}
-@keyframes cloud-drift{0%{transform:translateX(0)}100%{transform:translateX(110%)}}
+.bubble-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bubble{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.95),rgba(255,255,255,.15) 70%);animation-name:bubble-rise;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes bubble-rise{0%{bottom:-6%;opacity:0;transform:translateX(0)}10%{opacity:.85}50%{transform:translateX(var(--drift,6px))}88%{opacity:.5}100%{bottom:104%;opacity:0;transform:translateX(0)}}
 .fish-layer{position:absolute;bottom:0;left:0;right:0;height:52%;overflow:hidden}
 .koi{position:absolute;cursor:pointer;transition:transform .2s}
 .koi:hover{transform:scale(1.15) !important}
@@ -271,12 +272,19 @@ input[type=range]{width:100%;accent-color:var(--accent);height:6px;cursor:pointe
 .bword{border-radius:5px;padding:0 2px;transition:filter .3s;cursor:pointer}
 .bword.hid{filter:blur(7px);background:#dbeafe;color:#3b82f6}
 .bword.rev{filter:none;background:#d1fae5;color:#059669}
+.flword{border-radius:5px;padding:0 2px;cursor:pointer;font-weight:800}
+.flword.hid{background:#dbeafe;color:#3b82f6;letter-spacing:1px}
+.flword.rev{background:#d1fae5;color:#059669}
 .blur-hint{font-size:12px;font-weight:700;color:var(--muted);text-align:center;margin-bottom:12px}
 .reveal-btn{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-sm);padding:12px 24px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:var(--muted);cursor:pointer;box-shadow:0 2px 0 var(--shadow)}
 .reveal-btn:hover{border-color:var(--accent);color:var(--accent)}
 .type-disp{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-lg);padding:22px;min-height:120px;font-size:20px;font-weight:800;line-height:2;margin-bottom:14px;word-break:break-word;color:var(--text);box-shadow:0 3px 0 var(--shadow)}
 .tw-ok{color:var(--green)}.tw-err{color:var(--red);text-decoration:underline wavy var(--red)}
 .tw-cur{color:var(--orange);border-bottom:3px solid var(--orange);animation:tcb 1s step-start infinite}
+.fl-hint{display:inline-block;color:#3b82f6;background:#dbeafe;border-radius:5px;padding:0 3px;font-weight:800;letter-spacing:1px}
+.fib-inp{display:inline-block;background:#fff;border:2px solid var(--accent);border-radius:6px;padding:1px 6px;margin:0 1px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;font-style:normal;color:var(--text);text-align:center;outline:none;vertical-align:middle;transition:border-color .15s,background .15s}
+.fib-inp:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(56,178,216,.15)}
+.fib-inp.er{border-color:var(--red);background:#fff0f0}
 @keyframes tcb{0%,100%{border-color:var(--orange)}50%{border-color:transparent}}
 .type-stats{display:flex;gap:10px;margin-bottom:14px}
 .tsc{flex:1;background:var(--card);border:2px solid var(--border);border-radius:var(--radius-md);padding:12px;text-align:center;box-shadow:0 2px 0 var(--shadow)}
@@ -317,12 +325,15 @@ input[type=range]{width:100%;accent-color:var(--accent);height:6px;cursor:pointe
 .quiz-hdr-txt .quiz-title{font-size:20px;font-weight:900;color:var(--text)}
 .quiz-hdr-txt .quiz-sub{font-size:12px;font-weight:700;color:var(--muted)}
 .quiz-body{flex:1;overflow-y:auto;padding:24px;max-width:600px;margin:0 auto;width:100%;scrollbar-width:thin}
-.qcard{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-xl);padding:28px;margin-bottom:14px;text-align:center;box-shadow:0 4px 0 var(--shadow)}
+.flip-card{perspective:1200px;cursor:pointer;margin-bottom:14px}
+.flip-inner{position:relative;width:100%;min-height:300px;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+.flip-card.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:2px solid var(--border);border-radius:var(--radius-xl);box-shadow:0 4px 0 var(--shadow);padding:28px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow-y:auto}
+.flip-back{transform:rotateY(180deg)}
+.flip-tap-hint{position:absolute;bottom:14px;left:0;right:0;font-size:11px;font-weight:800;color:var(--light);text-transform:uppercase;letter-spacing:.05em}
 .qhint{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
 .qref{font-size:32px;font-weight:900;color:var(--text);margin-bottom:10px}
-.qrev-btn{width:100%;background:var(--accent);border:none;border-radius:var(--radius-md);padding:15px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--accent-dark);margin-bottom:12px;transition:all .1s}
-.qrev-btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent-dark)}
-.qans{background:var(--bg);border:2px solid var(--border);border-radius:var(--radius-md);padding:16px;font-size:15px;font-style:italic;color:#5090a8;font-weight:600;line-height:1.6;display:none;margin-bottom:14px;text-align:left}
+.qans-txt{font-size:17px;font-style:italic;color:#5090a8;font-weight:700;line-height:1.6;padding:0 4px}
 .rate-row{display:flex;gap:10px;margin-bottom:10px}
 .rb{flex:1;border-radius:var(--radius-md);padding:14px 8px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;cursor:pointer;border:2px solid;transition:all .1s}
 .rb:active{transform:scale(.97)}
@@ -353,7 +364,6 @@ input[type=range]{width:100%;accent-color:var(--accent);height:6px;cursor:pointe
     </div>
     <div class="top-bar-pills">
       <div class="pill blue">🐟 <span id="fish-count">0</span></div>
-      <div class="pill">🔥 <span id="xp-total">0</span> XP</div>
       <button class="notif-btn" onclick="toggleNotifPanel()" title="Notifications">
         🔔<div class="notif-dot" id="notif-dot"></div>
       </button>
@@ -468,14 +478,14 @@ input[type=range]{width:100%;accent-color:var(--accent);height:6px;cursor:pointe
         <div class="ldots" id="d-dots"></div>
       </div>
       <div id="d-note-wrap"></div>
-      <div class="mode-title">Practice mode — click to begin</div>
+      <div class="mode-title">Practice mode — easiest to hardest</div>
       <div class="mode-cards">
-        <div class="mcard" onclick="launchPractice('blur')"><div class="mcard-ic">👁️</div><div class="mcard-lbl">Blur words</div><div class="mcard-sub">Reveal gradually</div></div>
-        <div class="mcard" onclick="launchPractice('type')"><div class="mcard-ic">⌨️</div><div class="mcard-lbl">Type it out</div><div class="mcard-sub">From memory</div></div>
+        <div class="mcard" onclick="launchPractice('next')"><div class="mcard-ic">🧩</div><div class="mcard-lbl">Pick next word</div><div class="mcard-sub">Choose from 5</div></div>
+        <div class="mcard" onclick="launchPractice('first')"><div class="mcard-ic">🔤</div><div class="mcard-lbl">First letter</div><div class="mcard-sub">Tap to reveal</div></div>
       </div>
       <div class="mode-cards">
-        <div class="mcard" onclick="launchPractice('first')"><div class="mcard-ic">🔤</div><div class="mcard-lbl">First letter</div><div class="mcard-sub">Tap to reveal</div></div>
-        <div class="mcard" onclick="launchPractice('next')"><div class="mcard-ic">🧩</div><div class="mcard-lbl">Pick next word</div><div class="mcard-sub">Choose from 5</div></div>
+        <div class="mcard" onclick="launchPractice('blur')"><div class="mcard-ic">✏️</div><div class="mcard-lbl">Fill in the blank</div><div class="mcard-sub">Adjustable blanks</div></div>
+        <div class="mcard" onclick="launchPractice('type')"><div class="mcard-ic">⌨️</div><div class="mcard-lbl">Type it out</div><div class="mcard-sub">From memory</div></div>
       </div>
       <div style="display:flex;gap:10px">
         <button class="edit-btn" id="d-edit">✏️ Edit verse</button>
@@ -646,27 +656,45 @@ document.addEventListener('click',e=>{
 // ── BUILD POND ──────────────────────────────────────────
 function buildPond(){
   const col=document.getElementById('pond-col');
+  let bubbles='';
+  for(let i=0;i<16;i++){
+    const left=(Math.random()*94+3).toFixed(1);
+    const size=(Math.random()*5+3).toFixed(1);
+    const dur=(Math.random()*8+7).toFixed(1);
+    const delay=(-Math.random()*parseFloat(dur)).toFixed(1);
+    const drift=Math.round(Math.random()*24-12);
+    bubbles+=`<div class="bubble" style="left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--drift:${drift}px"></div>`;
+  }
   col.innerHTML=`
     <div class="pond-bg"></div>
-    <div class="cloud" style="top:8%;left:-12%;animation-duration:30s"><svg width="120" height="46"><ellipse cx="60" cy="36" rx="52" ry="17" fill="#fff" opacity=".92"/><ellipse cx="38" cy="27" rx="28" ry="22" fill="#fff" opacity=".92"/><ellipse cx="80" cy="25" rx="24" ry="18" fill="#fff" opacity=".92"/></svg></div>
-    <div class="cloud" style="top:14%;left:-20%;animation-duration:42s;animation-delay:-18s"><svg width="88" height="34"><ellipse cx="44" cy="26" rx="38" ry="12" fill="#fff" opacity=".82"/><ellipse cx="28" cy="20" rx="22" ry="15" fill="#fff" opacity=".82"/></svg></div>
-    <div style="position:absolute;bottom:0;left:0;right:0;pointer-events:none"><svg width="100%" height="100" viewBox="0 0 900 100" preserveAspectRatio="none"><ellipse cx="450" cy="30" rx="520" ry="80" fill="#6cc96a"/><ellipse cx="450" cy="22" rx="490" ry="60" fill="#7ed87c"/></svg></div>
-    <div style="position:absolute;bottom:0;left:0;right:0;height:52%;background:linear-gradient(180deg,#5ab8d8,#2a88b8);border-radius:55% 55% 0 0/28px 28px 0 0"><div style="position:absolute;top:0;left:0;right:0;height:14px;background:rgba(255,255,255,.28);border-radius:55% 55% 0 0"></div></div>
-    <div style="position:absolute;bottom:27%;left:9%;pointer-events:none"><svg width="56" height="32" viewBox="0 0 56 32"><ellipse cx="28" cy="22" rx="25" ry="10" fill="#3a9a38" opacity=".85"/><path d="M28 7 L28 22 L42 13Z" fill="#2a8428" opacity=".7"/><circle cx="28" cy="17" r="5.5" fill="#ff6b8a" opacity=".9"/><circle cx="28" cy="14" r="3.5" fill="#ff8fa8"/></svg></div>
-    <div style="position:absolute;bottom:20%;right:11%;pointer-events:none"><svg width="46" height="25" viewBox="0 0 46 25"><ellipse cx="23" cy="17" rx="20" ry="8" fill="#3a9a38" opacity=".8"/><path d="M23 5 L23 17 L34 11Z" fill="#2a8428" opacity=".65"/></svg></div>
-    <div style="position:absolute;bottom:37%;left:52%;pointer-events:none"><svg width="38" height="22" viewBox="0 0 38 22"><ellipse cx="19" cy="14" rx="16" ry="7" fill="#3a9a38" opacity=".75"/><circle cx="19" cy="11" r="4" fill="#ffb8c8" opacity=".9"/></svg></div>
-    <div style="position:absolute;bottom:calc(52% - 2px);left:3%;pointer-events:none"><svg width="38" height="72"><line x1="11" y1="72" x2="15" y2="8" stroke="#4a8a48" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="15" cy="6" rx="7.5" ry="3.5" fill="#3a7a38"/><line x1="26" y1="72" x2="24" y2="20" stroke="#4a8a48" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="24" cy="18" rx="6" ry="3" fill="#3a7a38"/></svg></div>
-    <div style="position:absolute;bottom:calc(52% - 2px);right:5%;pointer-events:none"><svg width="32" height="60"><line x1="16" y1="60" x2="18" y2="8" stroke="#4a8a48" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="18" cy="6" rx="6" ry="3" fill="#3a7a38"/></svg></div>
-    <div style="position:absolute;bottom:0;left:0;right:0;pointer-events:none"><svg width="100%" height="28" viewBox="0 0 900 28"><ellipse cx="60" cy="20" rx="48" ry="8" fill="#2a6848" opacity=".4"/><ellipse cx="220" cy="22" rx="52" ry="7" fill="#1e5838" opacity=".35"/><ellipse cx="390" cy="18" rx="58" ry="9" fill="#2a6848" opacity=".4"/><ellipse cx="560" cy="23" rx="50" ry="7" fill="#1e5838" opacity=".38"/><ellipse cx="720" cy="19" rx="52" ry="8" fill="#2a6848" opacity=".4"/><ellipse cx="860" cy="22" rx="46" ry="8" fill="#1e5838" opacity=".36"/></svg></div>
+    <div class="bubble-layer">${bubbles}</div>
     <div class="fish-layer" id="fish-layer"></div>
     <div id="pond-empty" class="pond-empty"><div style="font-size:48px">🎣</div><p>Add verses to fill<br>your koi pond!</p></div>`;
+}
+
+// Koi face left by default in their artwork, so flip them horizontally
+// whenever their swim animation is currently carrying them rightward.
+function startKoiDirectionTracker(){
+  if(window._koiDirInterval)clearInterval(window._koiDirInterval);
+  const prevLeft=new WeakMap();
+  window._koiDirInterval=setInterval(()=>{
+    document.querySelectorAll('.koi').forEach(el=>{
+      const cur=el.offsetLeft;
+      const prev=prevLeft.get(el);
+      if(prev!==undefined){
+        const dx=cur-prev;
+        if(dx>0.4)el.style.transform='scaleX(-1)';
+        else if(dx<-0.4)el.style.transform='scaleX(1)';
+      }
+      prevLeft.set(el,cur);
+    });
+  },150);
 }
 
 // ── RENDER HOME ─────────────────────────────────────────
 function renderHome(){
   buildPond();
   const xp=data.reduce((a,v)=>a+v.progress*5,0);
-  document.getElementById('xp-total').textContent=xp;
   document.getElementById('fish-count').textContent=data.length;
   document.getElementById('st-total').textContent=data.length;
   document.getElementById('st-learn').textContent=data.filter(v=>getStatus(v)==='learning').length;
@@ -682,9 +710,10 @@ function renderHome(){
   else{
     empty.style.display='none';
     layer.innerHTML=data.map((v,i)=>{
-      const dur=11+i*2.6,sw=i%8,flip=i%2===0?'scaleX(-1)':'scaleX(1)';
-      return`<div class="koi" onclick="openDetail(${i})" style="animation:sw${sw} ${dur}s linear infinite;transform:${flip}" title="${v.ref}"><div style="animation:bobpond ${2+i*.3}s ease-in-out infinite alternate">${fishSVG(i,v.progress,72,false)}</div></div>`;
+      const dur=11+i*2.6,sw=i%8;
+      return`<div class="koi" onclick="openDetail(${i})" style="animation:sw${sw} ${dur}s linear infinite" title="${v.ref}"><div style="animation:bobpond ${2+i*.3}s ease-in-out infinite alternate">${fishSVG(i,v.progress,72,false)}</div></div>`;
     }).join('');
+    startKoiDirectionTracker();
   }
 
   // Today tasks
@@ -718,17 +747,19 @@ function generateTimeline(){
   const events={};const todayD=today();
   data.forEach((v,i)=>{
     if(!v.deadline)return;
+    const practicedToday=v.lastPracticed&&v.lastPracticed===toDateStr(todayD);
     const deadlineD=new Date(v.deadline);deadlineD.setHours(0,0,0,0);
     const daysLeft=Math.ceil((deadlineD-todayD)/86400000);
     const levelsNeeded=Math.max(0,5-v.progress);
     if(levelsNeeded===0){const ds=v.deadline;if(!events[ds])events[ds]=[];events[ds].push({verseIdx:i,action:'🎉 Mastered!',milestone:true,done:true});return;}
-    if(daysLeft<=0){const ds=toDateStr(todayD);if(!events[ds])events[ds]=[];events[ds].push({verseIdx:i,action:'⚠️ Overdue — practice now!',urgent:true,done:v.progress>=5});return;}
+    if(daysLeft<=0){const ds=toDateStr(todayD);if(!events[ds])events[ds]=[];events[ds].push({verseIdx:i,action:'⚠️ Overdue — practice now!',urgent:true,done:v.progress>=5||practicedToday});return;}
     const interval=Math.max(1,Math.floor(daysLeft/levelsNeeded));
     for(let lvl=0;lvl<levelsNeeded;lvl++){
       const d=addDays(todayD,Math.min(lvl*interval,daysLeft-1));
       const ds=toDateStr(d);if(!events[ds])events[ds]=[];
       const targetLvl=v.progress+lvl+1;
-      events[ds].push({verseIdx:i,action:`Practice to reach level ${targetLvl}/5`,milestone:targetLvl===3||targetLvl===5,done:v.progress>=targetLvl,targetLvl});
+      const scheduledToday=ds===toDateStr(todayD);
+      events[ds].push({verseIdx:i,action:`Practice to reach level ${targetLvl}/5`,milestone:targetLvl===3||targetLvl===5,done:v.progress>=targetLvl||(scheduledToday&&practicedToday),targetLvl});
     }
     const ds=v.deadline;if(!events[ds])events[ds]=[];
     events[ds].push({verseIdx:i,action:'🎯 Deadline — fully memorize!',milestone:true,done:v.progress>=5});
@@ -848,7 +879,7 @@ function closeDetailPanel(){document.getElementById('detail-overlay').classList.
 function launchPractice(mode){
   const v=data[di];
   document.getElementById('p-ref').textContent=v.ref;
-  const badges={blur:'👁 Blur',type:'⌨️ Type',first:'🔤 First letter',next:'🧩 Pick word'};
+  const badges={blur:'✏️ Fill blank',type:'⌨️ Type',first:'🔤 First letter',next:'🧩 Pick word'};
   document.getElementById('p-badge').textContent=badges[mode]||mode;
   document.getElementById('ppf').style.width='0%';
   closeDetailPanel();
@@ -859,18 +890,78 @@ function launchPractice(mode){
   document.getElementById('practice-overlay').classList.add('on');
 }
 function closePractice(){document.getElementById('practice-overlay').classList.remove('on');}
+// Fill-in-the-blank mode: a slider picks how many words are blanked out,
+// and the learner types each missing word into an inline input box.
 function renderBlurMode(v){
-  const tokens=v.text.split(/\s+/).filter(Boolean);
-  let pct=50,rev=new Set();
-  function pickH(n){const s=Math.max(1,Math.floor(tokens.length/n));const r=new Set();for(let i=0;i<tokens.length&&r.size<n;i+=s)r.add(i);return r;}
-  function render(){
-    const h=pct===0?new Set():pickH(Math.round(tokens.length*pct/100));
-    document.getElementById('bv').innerHTML=tokens.map((w,i)=>rev.has(i)?`<span class="bword rev">${w}</span> `:h.has(i)?`<span class="bword hid" onclick="window._br(${i})">${w}</span> `:`<span class="bword">${w}</span> `).join('');
-    document.getElementById('bpct').textContent=pct+'%';document.getElementById('bsldr').value=pct;
-    document.getElementById('ppf').style.width=Math.round(rev.size/tokens.length*100)+'%';
+  const norm=w=>w.toLowerCase().replace(/[^a-z0-9']/g,'');
+  const words=v.text.replace(/[""]/g,'"').replace(/['']/g,"'").split(/\s+/).filter(Boolean);
+  const blankable=words.map((w,i)=>({i,n:norm(w)})).filter(o=>o.n.length>0).map(o=>o.i);
+  let numBlanks=Math.max(1,Math.min(blankable.length,Math.round(blankable.length*0.3)||1));
+  let blanks=new Set(),solved=new Set();
+
+  function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function pickBlanks(n){return new Set(shuffle(blankable).slice(0,n));}
+
+  function checkDone(){
+    const area=document.getElementById('fib-done');
+    if(blanks.size&&solved.size===blanks.size){
+      area.innerHTML=`<div class="done-card"><div class="done-ic">🎉</div><div class="done-txt">Verse complete!</div><div class="done-sub">Your koi fish grew!</div></div>`;
+      data[di].progress=Math.min(5,data[di].progress+1);data[di].lastPracticed=toDateStr(today());save();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();
+    }else area.innerHTML='';
   }
-  document.getElementById('pbody').innerHTML=`<div class="blur-card"><div class="blur-top"><span class="blur-lbl">Words hidden</span><span class="blur-pct-lbl" id="bpct">50%</span></div><input type="range" id="bsldr" min="0" max="100" step="10" value="50" oninput="window._bu(this.value)"></div><div class="blur-verse" id="bv"></div><div class="blur-hint">Click a blurred word to reveal it</div><button class="reveal-btn" onclick="window._bra()">Reveal all words</button>`;
-  window._br=i=>{rev.add(i);render();};window._bu=val=>{pct=parseInt(val);rev=new Set();render();};window._bra=()=>{tokens.forEach((_,i)=>rev.add(i));render();};render();
+
+  function render(){
+    document.getElementById('fib-count').textContent=`${numBlanks} of ${blankable.length} words`;
+    document.getElementById('fib-sldr').value=numBlanks;
+    document.getElementById('ppf').style.width=Math.round((blanks.size?solved.size/blanks.size:0)*100)+'%';
+    document.getElementById('fib-verse').innerHTML=words.map((w,i)=>{
+      if(!blanks.has(i))return `<span>${w}</span>`;
+      if(solved.has(i))return `<span class="tw-ok">${w}</span>`;
+      const chw=Math.max(3,norm(w).length+2);
+      return `<input class="fib-inp" data-i="${i}" style="width:${chw}ch" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="window._fbi(${i},this)">`;
+    }).join(' ');
+    document.getElementById('fib-verse').querySelectorAll('.fib-inp').forEach((inp,idx,list)=>{
+      inp.addEventListener('keydown',e=>{
+        if(e.key==='Enter'&&idx<list.length-1)list[idx+1].focus();
+      });
+    });
+    checkDone();
+  }
+
+  function regen(){blanks=pickBlanks(numBlanks);solved=new Set();render();
+    setTimeout(()=>{const f=document.querySelector('.fib-inp');if(f)f.focus();},0);
+  }
+
+  document.getElementById('pbody').innerHTML=`
+    <div class="blur-card"><div class="blur-top"><span class="blur-lbl">Number of blanks</span><span class="blur-pct-lbl" id="fib-count"></span></div><input type="range" id="fib-sldr" min="1" max="${blankable.length}" step="1" value="${numBlanks}" oninput="window._fbu(this.value)"></div>
+    <div class="blur-verse" id="fib-verse"></div>
+    <div class="blur-hint">Type the missing word into each blank</div>
+    <div id="fib-done"></div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="reveal-btn" onclick="window._fbchk()">Check answers ✅</button>
+      <button class="reveal-btn" onclick="window._fbra()">Reveal all</button>
+      <button class="reveal-btn" onclick="window._fbnew()">New blanks 🔀</button>
+    </div>`;
+  window._fbi=(i,el)=>{
+    if(norm(el.value)===norm(words[i])){
+      solved.add(i);render();
+      const remain=document.getElementById('fib-verse').querySelectorAll('.fib-inp');
+      if(remain.length)remain[0].focus();
+    }else{
+      el.classList.toggle('er',el.value.length>0);
+    }
+  };
+  window._fbchk=()=>{
+    document.getElementById('fib-verse').querySelectorAll('.fib-inp').forEach(inp=>{
+      const i=parseInt(inp.dataset.i);
+      if(norm(inp.value)===norm(words[i]))solved.add(i);else inp.classList.add('er');
+    });
+    render();
+  };
+  window._fbra=()=>{blanks.forEach(i=>solved.add(i));render();};
+  window._fbnew=()=>regen();
+  window._fbu=val=>{numBlanks=parseInt(val);regen();};
+  regen();
 }
 function renderTypeMode(v){
   const words=v.text.replace(/[""]/g,'"').replace(/['']/g,"'").split(/\s+/).filter(Boolean);
@@ -891,7 +982,7 @@ function renderTypeMode(v){
     if(cur.length>0){inp.className='tinp '+(norm(words[comp]||'').startsWith(norm(cur))?'ok':'er');}else inp.className='tinp';
     if(ok===words.length&&comp===words.length){
       document.getElementById('done-area').innerHTML=`<div class="done-card"><div class="done-ic">🎉</div><div class="done-txt">Verse complete!</div><div class="done-sub">Your koi fish grew!</div></div>`;
-      data[di].progress=Math.min(5,data[di].progress+1);save();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();
+      data[di].progress=Math.min(5,data[di].progress+1);data[di].lastPracticed=toDateStr(today());save();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();
     }else document.getElementById('done-area').innerHTML='';
   };
   window._reset=()=>{document.getElementById('tinp').value='';document.getElementById('tinp').className='tinp';document.getElementById('tdsp').innerHTML='<span style="color:#b0ccd8;font-size:16px">Start typing the verse from memory…</span>';document.getElementById('tc-ok').textContent='0';document.getElementById('tc-er').textContent='0';document.getElementById('ppf').style.width='0%';document.getElementById('done-area').innerHTML='';peek=false;document.getElementById('vpk').style.display='none';document.getElementById('pkb').textContent='Peek 👁';};
@@ -908,11 +999,19 @@ function renderFirstLetterMode(v){
     const dots=rest.replace(/[a-zA-Z0-9]/g,'•');
     return lead+first+dots;
   }
-  function render(){
-    document.getElementById('flv').innerHTML=tokens.map((w,i)=>rev.has(i)?`<span class="bword rev">${w}</span> `:`<span class="bword hid" onclick="window._flr(${i})">${mask(w)}</span> `).join('');
-    document.getElementById('ppf').style.width=Math.round(rev.size/tokens.length*100)+'%';
+  function checkDone(){
+    const area=document.getElementById('fl-done');
+    if(rev.size===tokens.length){
+      area.innerHTML=`<div class="done-card"><div class="done-ic">🎉</div><div class="done-txt">Verse complete!</div><div class="done-sub">Your koi fish grew!</div></div>`;
+      data[di].progress=Math.min(5,data[di].progress+1);data[di].lastPracticed=toDateStr(today());save();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();
+    }else area.innerHTML='';
   }
-  document.getElementById('pbody').innerHTML=`<div class="blur-card"><div class="blur-lbl">Only the first letter of each word is shown</div></div><div class="blur-verse" id="flv"></div><div class="blur-hint">Tap a word to reveal it</div><button class="reveal-btn" onclick="window._flra()">Reveal all words</button>`;
+  function render(){
+    document.getElementById('flv').innerHTML=tokens.map((w,i)=>rev.has(i)?`<span class="flword rev">${w}</span> `:`<span class="flword hid" onclick="window._flr(${i})">${mask(w)}</span> `).join('');
+    document.getElementById('ppf').style.width=Math.round(rev.size/tokens.length*100)+'%';
+    checkDone();
+  }
+  document.getElementById('pbody').innerHTML=`<div class="blur-card"><div class="blur-lbl">Only the first letter of each word is shown</div></div><div class="blur-verse" id="flv"></div><div class="blur-hint">Tap a word to reveal it</div><div id="fl-done"></div><button class="reveal-btn" onclick="window._flra()">Reveal all words</button>`;
   window._flr=i=>{rev.add(i);render();};
   window._flra=()=>{tokens.forEach((_,i)=>rev.add(i));render();};
   render();
@@ -933,7 +1032,7 @@ function renderNextWordMode(v){
     document.getElementById('ppf').style.width=Math.round(idx/words.length*100)+'%';
     if(idx>=words.length){
       document.getElementById('pbody').innerHTML=`<div class="blur-verse">${v.text}</div><div class="done-card"><div class="done-ic">🎉</div><div class="done-txt">Verse complete!</div><div class="done-sub">Your koi fish grew!</div></div><button class="retry-btn" onclick="window._nwreset()">Try again 🔄</button>`;
-      data[di].progress=Math.min(5,data[di].progress+1);save();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();
+      data[di].progress=Math.min(5,data[di].progress+1);data[di].lastPracticed=toDateStr(today());save();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();
       return;
     }
     const correct=words[idx];
@@ -1035,13 +1134,33 @@ function renderQuiz(){
   if(!pool.length){body.innerHTML='<div class="qempty">All verses mastered! 🎉<br>Add more to continue.</div>';return;}
   if(qi<0||qi>=pool.length)qi=Math.floor(Math.random()*pool.length);
   const v=pool[qi],ri=data.indexOf(v),ti=getTI(v.type);
-  body.innerHTML=`<div class="qcard"><div style="display:flex;justify-content:center;margin-bottom:14px">${fishSVG(ri,v.progress,110,false)}</div><div class="qhint">Which verse does this koi represent?</div><div class="qref">${v.ref}</div><span class="tbadge ${ti.c}">${ti.e} ${ti.l}</span>${v.translation?` <span style="font-size:12px;font-weight:700;color:var(--muted)">${v.translation}</span>`:''}${deadlineBadgeHTML(v)}</div><button class="qrev-btn" id="qrb" onclick="qReveal()">Reveal verse ✨</button><div class="qans" id="qans">${v.text}</div><div class="rate-row" id="qrate" style="display:none"><button class="rb rb-y" onclick="qRate(${ri},'y')">Got it! 🎯</button><button class="rb rb-a" onclick="qRate(${ri},'a')">Almost 🌱</button><button class="rb rb-n" onclick="qRate(${ri},'n')">Not yet 😅</button></div><button class="qskip" onclick="qSkip()">Try another verse →</button>`;
+  let revealed=false;
+  body.innerHTML=`<div class="flip-card" id="flipcard" onclick="window._qflip()"><div class="flip-inner" id="flipinner">
+      <div class="flip-face flip-front">
+        <div style="margin-bottom:12px">${fishSVG(ri,v.progress,100,false)}</div>
+        <div class="qhint">Which verse does this koi represent?</div>
+        <div class="qref">${v.ref}</div>
+        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><span class="tbadge ${ti.c}">${ti.e} ${ti.l}</span>${v.translation?`<span style="font-size:12px;font-weight:700;color:var(--muted)">${v.translation}</span>`:''}${deadlineBadgeHTML(v)}</div>
+        <div class="flip-tap-hint">🔄 Tap card to reveal</div>
+      </div>
+      <div class="flip-face flip-back">
+        <div class="qref" style="font-size:20px;margin-bottom:10px">${v.ref}</div>
+        <div class="qans-txt">${v.text}</div>
+        <div class="flip-tap-hint">🔄 Tap to flip back</div>
+      </div>
+    </div></div>
+    <div class="rate-row" id="qrate" style="display:none"><button class="rb rb-y" onclick="qRate(${ri},'y')">Got it! 🎯</button><button class="rb rb-a" onclick="qRate(${ri},'a')">Almost 🌱</button><button class="rb rb-n" onclick="qRate(${ri},'n')">Not yet 😅</button></div>
+    <button class="qskip" onclick="qSkip()">Try another verse →</button>`;
+  window._qflip=()=>{
+    document.getElementById('flipcard').classList.toggle('flipped');
+    if(!revealed){revealed=true;document.getElementById('qrate').style.display='flex';}
+  };
 }
-function qReveal(){document.getElementById('qans').style.display='block';document.getElementById('qrate').style.display='flex';document.getElementById('qrb').style.display='none';}
 function qRate(ri,r){
   if(r==='y')data[ri].progress=Math.min(5,data[ri].progress+2);
   else if(r==='a')data[ri].progress=Math.min(4,data[ri].progress+1);
   else data[ri].progress=Math.max(0,data[ri].progress-1);
+  data[ri].lastPracticed=toDateStr(today());
   save();renderHome();renderVerses();renderTimeline();checkAndGenerateNotifications();qi=-1;renderQuiz();
 }
 function qSkip(){const p=data.filter(v=>getStatus(v)!=='mastered');if(p.length>1){let n;do{n=Math.floor(Math.random()*p.length);}while(n===qi);qi=n;}renderQuiz();}
